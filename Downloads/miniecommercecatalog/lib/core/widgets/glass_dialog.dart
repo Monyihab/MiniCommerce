@@ -1,6 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'app_theme.dart';
+import '../theme/app_theme.dart';
 
 class GlassDialog extends StatelessWidget {
   final String title;

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'app_theme.dart';
-import 'app_state.dart';
-import 'home_page.dart';
-import 'fox_avatar.dart';
-import 'page_transitions.dart';
-import 'shiny_logo.dart';
-import 'app_snackbar.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/state/app_state.dart';
+import '../home/home_page.dart';
+import 'widgets/fox_avatar.dart';
+import '../../core/utils/page_transitions.dart';
+import '../../core/widgets/shiny_logo.dart';
+import '../../core/widgets/app_snackbar.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});

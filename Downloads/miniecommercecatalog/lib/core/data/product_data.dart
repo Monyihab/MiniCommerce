@@ -1,5 +1,5 @@
 
-import 'product.dart';
+import '../models/product.dart';
 
 const Product headphones = Product(
   name: 'Wireless Headphones',

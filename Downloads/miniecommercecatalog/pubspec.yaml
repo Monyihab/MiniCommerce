@@ -105,22 +105,24 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 flutter_launcher_icons:
-  image_path: "assets/icon/app_icon.png"
+  image_path: "assets/app_icon.png"
   android: true
   ios: true
   remove_alpha_ios: true
   adaptive_icon_background: "#180107"
-  adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground: "assets/app_icon_foreground.png"
+
   web:
     generate: true
-    image_path: "assets/icon/app_icon.png"
+    image_path: "assets/app_icon.png"
     background_color: "#180107"
     theme_color: "#FF1744"
+
   windows:
     generate: true
-    image_path: "assets/icon/app_icon.png"
+    image_path: "assets/app_icon.png"
     icon_size: 256
+
   macos:
     generate: true
-    image_path: "assets/icon/app_icon.png"
-
+    image_path: "assets/app_icon.png"

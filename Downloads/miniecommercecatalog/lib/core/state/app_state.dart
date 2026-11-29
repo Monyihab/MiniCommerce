@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'product.dart';
+import '../models/product.dart';
 
 const double shippingFee = 50;
 const String shippingName = 'AAST Express delivery';

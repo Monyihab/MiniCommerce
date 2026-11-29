@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'app_theme.dart';
-import 'app_state.dart';
-import 'product_image.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/state/app_state.dart';
+import '../../core/widgets/product_image.dart';
 import 'order_confirmation_page.dart';
-import 'page_transitions.dart';
-import 'app_snackbar.dart';
+import '../../core/utils/page_transitions.dart';
+import '../../core/widgets/app_snackbar.dart';
 
 class CheckoutPage extends StatefulWidget {
   const CheckoutPage({super.key});

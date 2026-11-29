@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'app_state.dart';
-import 'app_theme.dart';
+import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
 
 class OrderConfirmationPage extends StatelessWidget {
   final OrderSummary order;

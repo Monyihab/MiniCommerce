@@ -2,8 +2,8 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'app_state.dart';
-import 'glass_scrollbar.dart';
+import '../state/app_state.dart';
+import '../widgets/glass_scrollbar.dart';
 
 // Shared look & feel, taken directly from the home page.
 

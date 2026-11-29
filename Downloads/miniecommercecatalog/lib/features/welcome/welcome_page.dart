@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'login_page.dart';
-import 'app_theme.dart';
-import 'cartoon_character.dart';
-import 'page_transitions.dart';
-import 'shiny_logo.dart';
+import '../auth/login_page.dart';
+import '../../core/theme/app_theme.dart';
+import 'widgets/cartoon_character.dart';
+import '../../core/utils/page_transitions.dart';
+import '../../core/widgets/shiny_logo.dart';
 
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});

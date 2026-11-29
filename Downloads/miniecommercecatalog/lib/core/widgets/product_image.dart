@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'product.dart';
-import 'app_theme.dart';
+import '../models/product.dart';
+import '../theme/app_theme.dart';
 
 const bool kTransparentProductImages = true;
 

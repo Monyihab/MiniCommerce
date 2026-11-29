@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'product.dart';
-import 'app_state.dart';
-import 'app_theme.dart';
-import 'product_image.dart';
-import 'checkout_page.dart';
-import 'page_transitions.dart';
-import 'app_snackbar.dart';
+import '../../core/models/product.dart';
+import '../../core/state/app_state.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/product_image.dart';
+import '../cart/checkout_page.dart';
+import '../../core/utils/page_transitions.dart';
+import '../../core/widgets/app_snackbar.dart';
 
 class DetailsPage extends StatelessWidget {
   final Product product;

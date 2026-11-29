@@ -1,12 +1,13 @@
+
 {
-    "name": "miniecommercecatalog",
-    "short_name": "miniecommercecatalog",
+    "name": "Tondro",
+    "short_name": "Tondro",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#ffffff",
+    "theme_color": "#FF1744",
+    "description": "Tondro - Your Shopping Destination.",
+    "orientation": "portrait",
     "prefer_related_applications": false,
     "icons": [
         {

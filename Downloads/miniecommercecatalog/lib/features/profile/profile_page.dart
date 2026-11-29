@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'app_theme.dart';
-import 'app_state.dart';
-import 'checkout_page.dart';
-import 'welcome_page.dart';
-import 'glass_dialog.dart';
-import 'glass_sheet.dart';
-import 'page_transitions.dart';
-import 'app_snackbar.dart';
-import 'shiny_logo.dart';
+import '../../core/theme/app_theme.dart';
+import '../../core/state/app_state.dart';
+import '../cart/checkout_page.dart';
+import '../welcome/welcome_page.dart';
+import '../../core/widgets/glass_dialog.dart';
+import '../../core/widgets/glass_sheet.dart';
+import '../../core/utils/page_transitions.dart';
+import '../../core/widgets/app_snackbar.dart';
+import '../../core/widgets/shiny_logo.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
