@@ -31,12 +31,12 @@ class ShinyLogo extends StatefulWidget {
 
   const ShinyLogo({
     super.key,
-    this.asset = 'assets/AAST.png',
+    this.asset = 'assets/tondro_star.png',
     required this.height,
     this.fallbackSize = 56,
     this.interval = const Duration(milliseconds: 1500),
-    this.glowColor = const Color(0xFF1F5BFF),
-    this.glowCoreColor = const Color(0xFF5C9DFF),
+    this.glowColor = const Color(0xFFFF2D78),
+    this.glowCoreColor = const Color(0xFFFF8FBF),
     this.glowScale = 1.0,
   });
 
@@ -50,11 +50,11 @@ class _ShinyLogoState extends State<ShinyLogo>
 
   static const double _sweepEnd = 0.55;
 
-  static const ColorFilter _removeWhite = ColorFilter.matrix(<double>[
-    1, 0, 0, 0, 0,
-    0, 1, 0, 0, 0,
-    0, 0, 1, 0, 0,
-    -0.6, -0.6, -0.6, 1.8, 0,
+  static const ColorFilter _neonLift = ColorFilter.matrix(<double>[
+    1.12, 0, 0, 0, 6,
+    0, 1.12, 0, 0, 0,
+    0, 0, 1.12, 0, 6,
+    0, 0, 0, 1, 0,
   ]);
 
   @override
@@ -93,8 +93,8 @@ class _ShinyLogoState extends State<ShinyLogo>
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
         return Icon(
-          Icons.school,
-          color: Colors.white,
+          Icons.star_rounded,
+          color: widget.glowColor,
           size: widget.fallbackSize,
         );
       },
@@ -118,10 +118,7 @@ class _ShinyLogoState extends State<ShinyLogo>
         ),
         child: ColorFiltered(
           colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
-          child: ColorFiltered(
-            colorFilter: _removeWhite,
-            child: _logoImage(),
-          ),
+          child: _logoImage(),
         ),
       ),
     );
@@ -141,7 +138,9 @@ class _ShinyLogoState extends State<ShinyLogo>
 
           final pulse = 0.5 + 0.5 * math.sin(t * 2 * math.pi);
           final flare = t < _sweepEnd ? math.sin(t / _sweepEnd * math.pi) : 0.0;
-          final glow = (0.55 + 0.2 * pulse + 0.25 * flare).clamp(0.0, 1.0);
+          final flicker = 0.04 * math.sin(t * 2 * math.pi * 7);
+          final glow =
+              (0.62 + 0.18 * pulse + 0.25 * flare + flicker).clamp(0.0, 1.0);
 
           return Stack(
             alignment: Alignment.center,
@@ -149,13 +148,18 @@ class _ShinyLogoState extends State<ShinyLogo>
             children: [
               _glowLayer(
                 color: widget.glowColor,
-                sigma: 16,
-                opacity: glow * 0.7,
+                sigma: 26,
+                opacity: glow * 0.45,
               ),
               _glowLayer(
                 color: widget.glowColor,
-                sigma: 8,
-                opacity: glow * 0.9,
+                sigma: 14,
+                opacity: glow * 0.75,
+              ),
+              _glowLayer(
+                color: widget.glowColor,
+                sigma: 7,
+                opacity: glow * 0.95,
               ),
               _glowLayer(
                 color: widget.glowCoreColor,
@@ -166,7 +170,7 @@ class _ShinyLogoState extends State<ShinyLogo>
                 blendMode: BlendMode.srcATop,
                 shaderCallback: (bounds) => _shine(bounds, slide),
                 child: ColorFiltered(
-                  colorFilter: _removeWhite,
+                  colorFilter: _neonLift,
                   child: _logoImage(),
                 ),
               ),
@@ -182,7 +186,9 @@ class _ShinyLogoState extends State<ShinyLogo>
               ),
               Positioned.fill(
                 child: IgnorePointer(
-                  child: CustomPaint(painter: _SparklePainter(t)),
+                  child: CustomPaint(
+                    painter: _SparklePainter(t, widget.glowCoreColor),
+                  ),
                 ),
               ),
             ],
@@ -222,18 +228,18 @@ class _LineStarsPainter extends CustomPainter {
   static const double _life = 0.55;
 
   static const List<_LineStar> _stars = [
-    _LineStar(0.06, 0.20, 11, 1.0),
-    _LineStar(0.14, 0.78, 14, -1.0),
-    _LineStar(0.22, 0.45, 10, 1.0),
-    _LineStar(0.31, 0.10, 15, -1.0),
-    _LineStar(0.40, 0.88, 12, 1.0),
-    _LineStar(0.48, 0.35, 16, -1.0),
-    _LineStar(0.56, 0.68, 11, 1.0),
-    _LineStar(0.64, 0.15, 14, -1.0),
-    _LineStar(0.72, 0.55, 12, 1.0),
-    _LineStar(0.80, 0.90, 15, -1.0),
-    _LineStar(0.88, 0.30, 11, 1.0),
-    _LineStar(0.95, 0.62, 13, -1.0),
+    _LineStar(0.12, 0.38, 8, 1.0),
+    _LineStar(0.24, 0.82, 10, -1.0),
+    _LineStar(0.30, 0.44, 7, 1.0),
+    _LineStar(0.40, 0.70, 7, 1.0),
+    _LineStar(0.43, 0.36, 11, -1.0),
+    _LineStar(0.50, 0.18, 9, 1.0),
+    _LineStar(0.50, 0.62, 12, -1.0),
+    _LineStar(0.57, 0.36, 8, 1.0),
+    _LineStar(0.62, 0.70, 8, -1.0),
+    _LineStar(0.70, 0.44, 10, -1.0),
+    _LineStar(0.76, 0.82, 9, 1.0),
+    _LineStar(0.88, 0.38, 7, -1.0),
   ];
 
   static double _triggerU(double x) {
@@ -253,7 +259,7 @@ class _LineStarsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.height / 70;
+    final scale = size.height / 90;
 
     for (final s in _stars) {
       final p = (u - _triggerU(s.x)) / _life;
@@ -300,20 +306,23 @@ class _Sparkle {
 
 class _SparklePainter extends CustomPainter {
   final double t;
+  final Color color;
 
-  const _SparklePainter(this.t);
+  const _SparklePainter(this.t, this.color);
 
   static const double _length = 0.35;
 
   static const List<_Sparkle> _sparkles = [
-    _Sparkle(0.16, 0.22, 9, 0.50),
-    _Sparkle(0.58, 0.10, 7, 0.62),
-    _Sparkle(0.88, 0.68, 10, 0.70),
+    _Sparkle(0.50, 0.06, 9, 0.50),
+    _Sparkle(0.07, 0.38, 7, 0.56),
+    _Sparkle(0.93, 0.38, 10, 0.60),
+    _Sparkle(0.24, 0.94, 7, 0.62),
+    _Sparkle(0.76, 0.94, 8, 0.64),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
-    final scale = size.height / 70;
+    final scale = size.height / 90;
 
     for (final s in _sparkles) {
       final local = (t - s.start) / _length;
@@ -327,9 +336,9 @@ class _SparklePainter extends CustomPainter {
       final rotation = local * math.pi / 2;
 
       final glow = Paint()
-        ..color = Colors.white.withValues(alpha: 0.55 * strength)
+        ..color = color.withValues(alpha: 0.7 * strength)
         ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 * scale);
-      canvas.drawPath(_starPath(center, r * 1.3, rotation), glow);
+      canvas.drawPath(_starPath(center, r * 1.4, rotation), glow);
 
       final fill = Paint()..color = Colors.white.withValues(alpha: strength);
       canvas.drawPath(_starPath(center, r, rotation), fill);
@@ -338,6 +347,6 @@ class _SparklePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SparklePainter oldDelegate) {
-    return oldDelegate.t != t;
+    return oldDelegate.t != t || oldDelegate.color != color;
   }
 }

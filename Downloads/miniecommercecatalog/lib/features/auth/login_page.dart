@@ -116,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
             const ShinyLogo(height: 70, fallbackSize: 56),
             const SizedBox(height: 12),
             const Text(
-              'Welcome Back',
+              'Welcome to Tondro',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 24,

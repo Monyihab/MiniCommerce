@@ -41,7 +41,7 @@ class WelcomePage extends StatelessWidget {
           const ShinyLogo(height: 120, fallbackSize: 65),
           const SizedBox(height: 20),
           const Text(
-            'AAST Shopping Catalog',
+            'Welcome to Tondro',
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.white,

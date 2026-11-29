@@ -10,7 +10,7 @@ class MyShop extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'AAST Shopping Catalog',
+      title: 'Tondro',
       theme: ThemeData(
         scaffoldBackgroundColor: kDeepRed,
         colorScheme: ColorScheme.fromSeed(
