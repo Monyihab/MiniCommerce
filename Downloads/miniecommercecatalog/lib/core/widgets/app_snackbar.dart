@@ -1,6 +1,10 @@
+
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import '../theme/app_theme.dart';
+
+const Color _successGreen = Color(0xFF047857);
+const Color _darkGreen = Color(0xFF064E3B);
+const Color _lightGreen = Color(0xFFD1FAE5);
 
 void showAppSnack(
   BuildContext context,
@@ -54,11 +58,11 @@ class _AppSnack extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF3D7F).withValues(alpha: 0.35),
+                color: _successGreen.withValues(alpha: 0.3),
                 blurRadius: 20,
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.3),
+                color: Colors.black.withValues(alpha: 0.2),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -72,13 +76,13 @@ class _AppSnack extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(12, 12, 14, 12),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  gradient: LinearGradient(
+                  gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF9A053E).withValues(alpha: 0.96),
-                      const Color(0xFF700228).withValues(alpha: 0.96),
-                      const Color(0xFF5A011E).withValues(alpha: 0.96),
+                      Color(0xFF047857),
+                      Color(0xFF064E3B),
+                      Color(0xFF022C22),
                     ],
                   ),
                   border: Border.all(
@@ -92,12 +96,16 @@ class _AppSnack extends StatelessWidget {
                       height: 40,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: Colors.white.withValues(alpha: 0.22),
+                        color: Colors.white.withValues(alpha: 0.2),
                         border: Border.all(
                           color: Colors.white.withValues(alpha: 0.3),
                         ),
                       ),
-                      child: Icon(icon, color: Colors.white, size: 22),
+                      child: Icon(
+                        icon,
+                        color: _lightGreen,
+                        size: 22,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -117,7 +125,8 @@ class _AppSnack extends StatelessWidget {
                       InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: () {
-                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                          ScaffoldMessenger.of(context)
+                              .hideCurrentSnackBar();
                           onAction!();
                         },
                         child: Container(
@@ -126,13 +135,13 @@ class _AppSnack extends StatelessWidget {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: _lightGreen,
                             borderRadius: BorderRadius.circular(20),
                           ),
                           child: Text(
                             actionLabel!,
                             style: const TextStyle(
-                              color: kPink,
+                              color: _darkGreen,
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
                             ),

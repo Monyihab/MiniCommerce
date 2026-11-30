@@ -1,11 +1,10 @@
-
 {
     "name": "Tondro",
     "short_name": "Tondro",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#ffffff",
-    "theme_color": "#FF1744",
+    "background_color": "#064E3B",
+    "theme_color": "#047857",
     "description": "Tondro - Your Shopping Destination.",
     "orientation": "portrait",
     "prefer_related_applications": false,

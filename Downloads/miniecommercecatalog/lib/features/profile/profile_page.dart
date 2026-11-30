@@ -1,13 +1,11 @@
+
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
 import '../cart/checkout_page.dart';
 import '../welcome/welcome_page.dart';
-import '../../core/widgets/glass_dialog.dart';
-import '../../core/widgets/glass_sheet.dart';
-import '../../core/utils/page_transitions.dart';
 import '../../core/widgets/app_snackbar.dart';
-import '../../core/widgets/shiny_logo.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -17,112 +15,245 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
-  void _snack(String message, {IconData icon = Icons.check_rounded}) {
+  void _snack(String message, {IconData icon = Icons.check_circle_outline}) {
     showAppSnack(context, message, icon: icon);
   }
 
-  Future<void> _editName() async {
-    final value = await showDialog<String>(
-      context: context,
-      builder: (context) => _TextEditDialog(
-        title: 'Edit Profile',
-        label: 'Full name',
-        initial: UserSession.name,
-        emptyMessage: 'Name cannot be empty',
-      ),
-    );
-    if (!mounted || value == null) {
-      return;
-    }
-    setState(() {
-      UserSession.name = value;
-    });
-    _snack('Name updated');
-  }
+  Future<void> _editText({
+    required String title,
+    required String label,
+    required String initial,
+    required String emptyMessage,
+    required Function(String) onSave,
+  }) async {
+    final controller = TextEditingController(text: initial);
 
-  Future<void> _editAddress() async {
     final value = await showDialog<String>(
       context: context,
-      builder: (context) => _TextEditDialog(
-        title: 'Saved Addresses',
-        label: 'Delivery address',
-        initial: UserSession.address,
-        emptyMessage: 'Address cannot be empty',
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: Text(title, style: const TextStyle(color: kDarkEmerald)),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: kTextPrimary),
+          decoration: glassInput(label: label),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kPrimaryGreen,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () {
+              if (controller.text.trim().isEmpty) {
+                _snack(emptyMessage);
+                return;
+              }
+              Navigator.pop(dialogContext, controller.text.trim());
+            },
+            child: const Text('Save'),
+          ),
+        ],
       ),
     );
-    if (!mounted || value == null) {
-      return;
-    }
+
+    controller.dispose();
+
+    if (!mounted || value == null) return;
+
     setState(() {
-      UserSession.address = value;
+      onSave(value);
     });
-    _snack('Address saved', icon: Icons.location_on_outlined);
+
+    _snack('Changes saved');
   }
 
   Future<void> _changePassword() async {
+    final newController = TextEditingController();
+    final confirmController = TextEditingController();
+    bool obscure = true;
+
     final changed = await showDialog<bool>(
       context: context,
-      builder: (context) => const _PasswordDialog(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, updateDialog) => AlertDialog(
+          backgroundColor: Colors.white,
+          title: const Text(
+            'Change Password',
+            style: TextStyle(color: kDarkEmerald),
+          ),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: newController,
+                obscureText: obscure,
+                decoration: glassInput(
+                  label: 'New password',
+                  suffix: IconButton(
+                    icon: Icon(
+                      obscure ? Icons.visibility_off : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      updateDialog(() {
+                        obscure = !obscure;
+                      });
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              TextField(
+                controller: confirmController,
+                obscureText: obscure,
+                decoration: glassInput(label: 'Confirm password'),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Cancel'),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: kPrimaryGreen,
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () {
+                if (newController.text.length < 6) {
+                  _snack('Password must be at least 6 characters');
+                  return;
+                }
+                if (newController.text != confirmController.text) {
+                  _snack('Passwords do not match');
+                  return;
+                }
+                Navigator.pop(dialogContext, true);
+              },
+              child: const Text('Update'),
+            ),
+          ],
+        ),
+      ),
     );
-    if (!mounted || changed != true) {
-      return;
-    }
+
+    newController.dispose();
+    confirmController.dispose();
+
+    if (!mounted || changed != true) return;
+
     _snack('Password updated', icon: Icons.lock_outline);
   }
 
   Future<void> _logout() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => GlassDialog(
-        title: 'Logout',
-        content: const Text('Are you sure you want to log out?'),
+      builder: (dialogContext) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Logout',
+          style: TextStyle(color: kDarkEmerald),
+        ),
+        content: const Text(
+          'Are you sure you want to log out?',
+          style: TextStyle(color: kTextSecondary),
+        ),
         actions: [
-          GlassDialog.cancel(context, result: false),
-          GlassDialog.primary(
-            label: 'Logout',
-            onPressed: () => Navigator.pop(context, true),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: kError,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Logout'),
           ),
         ],
       ),
     );
 
-    if (!mounted || confirmed != true) {
-      return;
-    }
+    if (!mounted || confirmed != true) return;
 
     UserSession.signOut();
     cart.clear();
 
     Navigator.pushAndRemoveUntil(
       context,
-      slideFadeRoute(
-        page: const WelcomePage(),
-        fromLeft: true,
-      ),
+      MaterialPageRoute(builder: (_) => const WelcomePage()),
       (route) => false,
     );
   }
 
-  Widget _orderRow(OrderSummary o) {
+  void _showOrders() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) => Padding(
+        padding: const EdgeInsets.all(20),
+        child: SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Your Orders',
+                style: TextStyle(
+                  color: kDarkEmerald,
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (orderHistory.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 20),
+                  child: Center(
+                    child: Text(
+                      'You have not placed any orders yet.',
+                      style: TextStyle(color: kTextSecondary),
+                    ),
+                  ),
+                )
+              else
+                Flexible(
+                  child: ListView(
+                    shrinkWrap: true,
+                    children: orderHistory.map(_orderRow).toList(),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _orderRow(OrderSummary order) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.all(12),
-      decoration: glassDecoration(radius: 20, alpha: 0.14),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: kBackground,
+        borderRadius: BorderRadius.circular(18),
+      ),
       child: Row(
         children: [
-          Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.22),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            child: const Icon(
-              Icons.receipt_long_outlined,
-              color: Colors.white,
-              size: 22,
-            ),
+          const CircleAvatar(
+            backgroundColor: kSoftGreen,
+            child: Icon(Icons.receipt_long, color: kPrimaryGreen),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -130,26 +261,23 @@ class _ProfilePageState extends State<ProfilePage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  o.number,
+                  order.number,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
+                    color: kDarkEmerald,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 2),
                 Text(
-                  '${o.itemCount} items',
-                  style: const TextStyle(color: Colors.white70),
+                  '${order.itemCount} items',
+                  style: const TextStyle(color: kTextSecondary),
                 ),
               ],
             ),
           ),
           Text(
-            egp(o.total),
+            egp(order.total),
             style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
+              color: kPrimaryGreen,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -158,38 +286,23 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 
-  void _showOrders() {
-    showGlassSheet<void>(
-      context,
-      title: 'Your Orders',
-      child: orderHistory.isEmpty
-          ? const Padding(
-              padding: EdgeInsets.symmetric(vertical: 16),
-              child: Text(
-                'You have not placed any orders yet.',
-                style: TextStyle(color: Colors.white70, fontSize: 15),
-              ),
-            )
-          : ListView(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              children: orderHistory.map(_orderRow).toList(),
-            ),
-    );
-  }
-
   void _showCoupons() {
     showDialog<void>(
       context: context,
-      builder: (context) => GlassDialog(
-        title: 'Coupons',
-        content: const Text(
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Coupons',
+          style: TextStyle(color: kDarkEmerald),
+        ),
+        content: Text(
           '$discountCode: 10% off your order.\nApply it on the checkout screen.',
+          style: const TextStyle(color: kTextSecondary),
         ),
         actions: [
-          GlassDialog.primary(
-            label: 'Close',
+          TextButton(
             onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -203,19 +316,25 @@ class _ProfilePageState extends State<ProfilePage> {
     }
 
     final latest = orderHistory.first;
+
     showDialog<void>(
       context: context,
-      builder: (context) => GlassDialog(
-        title: 'Track Order',
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        title: const Text(
+          'Track Order',
+          style: TextStyle(color: kDarkEmerald),
+        ),
         content: Text(
           'Order ${latest.number}\n'
           'Status: Processing\n'
           'Estimated delivery: 3-5 working days',
+          style: const TextStyle(color: kTextSecondary, height: 1.6),
         ),
         actions: [
-          GlassDialog.primary(
-            label: 'Close',
+          TextButton(
             onPressed: () => Navigator.pop(context),
+            child: const Text('Close'),
           ),
         ],
       ),
@@ -225,25 +344,46 @@ class _ProfilePageState extends State<ProfilePage> {
   void _openCart() {
     Navigator.push(
       context,
-      slideFadeRoute(page: const CheckoutPage()),
+      MaterialPageRoute(builder: (_) => const CheckoutPage()),
     );
   }
 
-  Widget _tile(String label, VoidCallback onTap) {
-    return InkWell(
-      borderRadius: BorderRadius.circular(24),
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 24),
-        decoration: glassDecoration(radius: 24, alpha: 0.18),
-        child: Center(
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
+  Widget _shortcut({
+    required IconData icon,
+    required String title,
+    required VoidCallback onTap,
+  }) {
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: kSoftGreen),
+            boxShadow: [
+              BoxShadow(
+                color: kDarkEmerald.withValues(alpha: 0.05),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Icon(icon, color: kPrimaryGreen, size: 27),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: kDarkEmerald,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -259,34 +399,37 @@ class _ProfilePageState extends State<ProfilePage> {
   }) {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
-      decoration: glassDecoration(radius: 22, alpha: 0.18),
-      child: Material(
-        type: MaterialType.transparency,
-        child: ListTile(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: kSoftGreen),
+      ),
+      child: ListTile(
+        onTap: onTap,
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: const BoxDecoration(
+            color: kSoftGreen,
+            shape: BoxShape.circle,
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-          leading: Container(
-            width: 42,
-            height: 42,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.22),
-            ),
-            child: Icon(icon, color: Colors.white, size: 22),
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(color: Colors.white, fontSize: 17),
-          ),
-          subtitle: subtitle == null
-              ? null
-              : Text(subtitle, style: const TextStyle(color: Colors.white70)),
-          trailing: trailing ??
-              const Icon(Icons.chevron_right, color: Colors.white),
-          onTap: onTap,
+          child: Icon(icon, color: kPrimaryGreen),
         ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            color: kDarkEmerald,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: subtitle == null
+            ? null
+            : Text(
+                subtitle,
+                style: const TextStyle(color: kTextSecondary),
+              ),
+        trailing: trailing ??
+            const Icon(Icons.chevron_right, color: kPrimaryGreen),
       ),
     );
   }
@@ -298,51 +441,12 @@ class _ProfilePageState extends State<ProfilePage> {
 
     return GlassPage(
       maxWidth: 600,
-      titleWidget: const Row(
-        children: [
-          ShinyLogo(height: 34, fallbackSize: 30, glowScale: 0.45),
-          SizedBox(width: 12),
-          Flexible(
-            child: Text(
-              'My Profile',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-        ],
-      ),
+      title: 'My Profile',
       actions: [
-        InkWell(
-          onTap: _logout,
-          borderRadius: BorderRadius.circular(25),
-          child: Container(
-            height: 50,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(25),
-              border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.logout, color: Colors.white, size: 20),
-                SizedBox(width: 6),
-                Text(
-                  'Logout',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ],
-            ),
-          ),
+        IconButton(
+          tooltip: 'Logout',
+          onPressed: _logout,
+          icon: const Icon(Icons.logout, color: kError),
         ),
       ],
       body: GlassScrollView(
@@ -350,83 +454,86 @@ class _ProfilePageState extends State<ProfilePage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.5),
-                    ),
-                  ),
-                  child: CircleAvatar(
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: kSoftGreen),
+              ),
+              child: Row(
+                children: [
+                  CircleAvatar(
                     radius: 34,
-                    backgroundColor: Colors.white,
+                    backgroundColor: kSoftGreen,
                     child: Text(
                       initial,
                       style: const TextStyle(
-                        color: kPink,
+                        color: kPrimaryGreen,
                         fontSize: 30,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Hello, ${UserSession.name}',
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.bold,
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Hello, ${UserSession.name}',
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: kDarkEmerald,
+                            fontSize: 21,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.email_outlined,
-                            color: Colors.white70,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: Text(
-                              UserSession.email.isEmpty
-                                  ? 'No email'
-                                  : UserSession.email,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white70),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        const SizedBox(height: 5),
+                        Text(
+                          UserSession.email.isEmpty
+                              ? 'No email'
+                              : UserSession.email,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: kTextSecondary),
+                        ),
+                      ],
+                    ),
                   ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                _shortcut(
+                  icon: Icons.receipt_long_outlined,
+                  title: 'Your Orders',
+                  onTap: _showOrders,
+                ),
+                const SizedBox(width: 10),
+                _shortcut(
+                  icon: Icons.shopping_cart_outlined,
+                  title: 'Your Cart',
+                  onTap: _openCart,
                 ),
               ],
             ),
-            const SizedBox(height: 22),
+            const SizedBox(height: 10),
             Row(
               children: [
-                Expanded(child: _tile('Your Order', _showOrders)),
-                const SizedBox(width: 12),
-                Expanded(child: _tile('Your Cart', _openCart)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(child: _tile('Coupons', _showCoupons)),
-                const SizedBox(width: 12),
-                Expanded(child: _tile('Track Order', _trackOrder)),
+                _shortcut(
+                  icon: Icons.local_offer_outlined,
+                  title: 'Coupons',
+                  onTap: _showCoupons,
+                ),
+                const SizedBox(width: 10),
+                _shortcut(
+                  icon: Icons.local_shipping_outlined,
+                  title: 'Track Order',
+                  onTap: _trackOrder,
+                ),
               ],
             ),
             const SectionTitle('Account Settings'),
@@ -434,7 +541,13 @@ class _ProfilePageState extends State<ProfilePage> {
               icon: Icons.person_outline,
               title: 'Edit Profile',
               subtitle: UserSession.name,
-              onTap: _editName,
+              onTap: () => _editText(
+                title: 'Edit Profile',
+                label: 'Full name',
+                initial: UserSession.name,
+                emptyMessage: 'Name cannot be empty',
+                onSave: (value) => UserSession.name = value,
+              ),
             ),
             _settingTile(
               icon: Icons.location_on_outlined,
@@ -442,7 +555,13 @@ class _ProfilePageState extends State<ProfilePage> {
               subtitle: UserSession.address.isEmpty
                   ? 'Not set'
                   : UserSession.address,
-              onTap: _editAddress,
+              onTap: () => _editText(
+                title: 'Saved Addresses',
+                label: 'Delivery address',
+                initial: UserSession.address,
+                emptyMessage: 'Address cannot be empty',
+                onSave: (value) => UserSession.address = value,
+              ),
             ),
             _settingTile(
               icon: Icons.lock_outline,
@@ -454,19 +573,7 @@ class _ProfilePageState extends State<ProfilePage> {
               title: 'Notifications Settings',
               trailing: Switch(
                 value: UserSession.notifications,
-                thumbColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? Colors.white
-                      : Colors.white70,
-                ),
-                trackColor: WidgetStateProperty.resolveWith(
-                  (states) => states.contains(WidgetState.selected)
-                      ? kDeepRed
-                      : Colors.white.withValues(alpha: 0.15),
-                ),
-                trackOutlineColor: WidgetStateProperty.all(
-                  Colors.white.withValues(alpha: 0.5),
-                ),
+                activeTrackColor: kPrimaryGreen,
                 onChanged: (value) {
                   setState(() {
                     UserSession.notifications = value;
@@ -479,161 +586,23 @@ class _ProfilePageState extends State<ProfilePage> {
                 });
               },
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _TextEditDialog extends StatefulWidget {
-  final String title;
-  final String label;
-  final String initial;
-  final String emptyMessage;
-
-  const _TextEditDialog({
-    required this.title,
-    required this.label,
-    required this.initial,
-    required this.emptyMessage,
-  });
-
-  @override
-  State<_TextEditDialog> createState() => _TextEditDialogState();
-}
-
-class _TextEditDialogState extends State<_TextEditDialog> {
-  final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _controller =
-      TextEditingController(text: widget.initial);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pop(context, _controller.text.trim());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassDialog(
-      title: widget.title,
-      content: Form(
-        key: _formKey,
-        child: TextFormField(
-          controller: _controller,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          cursorColor: Colors.white,
-          decoration: glassInput(label: widget.label),
-          validator: (value) {
-            if (value == null || value.trim().isEmpty) {
-              return widget.emptyMessage;
-            }
-            return null;
-          },
-          onFieldSubmitted: (_) => _save(),
-        ),
-      ),
-      actions: [
-        GlassDialog.cancel(context),
-        GlassDialog.primary(label: 'Save', onPressed: _save),
-      ],
-    );
-  }
-}
-
-class _PasswordDialog extends StatefulWidget {
-  const _PasswordDialog();
-
-  @override
-  State<_PasswordDialog> createState() => _PasswordDialogState();
-}
-
-class _PasswordDialogState extends State<_PasswordDialog> {
-  final _formKey = GlobalKey<FormState>();
-  final _newController = TextEditingController();
-  final _confirmController = TextEditingController();
-  bool _obscure = true;
-
-  @override
-  void dispose() {
-    _newController.dispose();
-    _confirmController.dispose();
-    super.dispose();
-  }
-
-  void _save() {
-    if (_formKey.currentState!.validate()) {
-      Navigator.pop(context, true);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GlassDialog(
-      title: 'Change Password',
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _newController,
-              obscureText: _obscure,
-              style: const TextStyle(color: Colors.white),
-              cursorColor: Colors.white,
-              decoration: glassInput(
-                label: 'New password',
-                suffix: IconButton(
-                  icon: Icon(
-                    _obscure ? Icons.visibility_off : Icons.visibility,
-                  ),
-                  onPressed: () {
-                    setState(() {
-                      _obscure = !_obscure;
-                    });
-                  },
+            const SizedBox(height: 20),
+            OutlinedButton.icon(
+              onPressed: _logout,
+              icon: const Icon(Icons.logout),
+              label: const Text('Logout'),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: kError,
+                side: const BorderSide(color: kError),
+                padding: const EdgeInsets.symmetric(vertical: 15),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(18),
                 ),
               ),
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Please enter a new password';
-                }
-                if (value.length < 6) {
-                  return 'Password must be at least 6 characters';
-                }
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              controller: _confirmController,
-              obscureText: _obscure,
-              style: const TextStyle(color: Colors.white),
-              cursorColor: Colors.white,
-              decoration: glassInput(label: 'Confirm password'),
-              validator: (value) {
-                if (value != _newController.text) {
-                  return 'Passwords do not match';
-                }
-                return null;
-              },
-              onFieldSubmitted: (_) => _save(),
             ),
           ],
         ),
       ),
-      actions: [
-        GlassDialog.cancel(context),
-        GlassDialog.primary(label: 'Update', onPressed: _save),
-      ],
     );
   }
 }

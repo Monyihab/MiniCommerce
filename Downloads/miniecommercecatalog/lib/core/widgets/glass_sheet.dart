@@ -1,3 +1,4 @@
+
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 
@@ -20,7 +21,10 @@ class _GlassSheet extends StatelessWidget {
   final String title;
   final Widget child;
 
-  const _GlassSheet({required this.title, required this.child});
+  const _GlassSheet({
+    required this.title,
+    required this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +37,7 @@ class _GlassSheet extends StatelessWidget {
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF3D7F).withValues(alpha: 0.35),
+                color: const Color(0xFF047857).withValues(alpha: 0.3),
                 blurRadius: 24,
               ),
               BoxShadow(
@@ -55,9 +59,9 @@ class _GlassSheet extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFF9A053E).withValues(alpha: 0.97),
-                      const Color(0xFF700228).withValues(alpha: 0.97),
-                      const Color(0xFF5A011E).withValues(alpha: 0.97),
+                      const Color(0xFF047857).withValues(alpha: 0.97),
+                      const Color(0xFF064E3B).withValues(alpha: 0.97),
+                      const Color(0xFF022C22).withValues(alpha: 0.97),
                     ],
                   ),
                   border: Border.all(
@@ -85,7 +89,7 @@ class _GlassSheet extends StatelessWidget {
                           width: 5,
                           height: 24,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFF1744),
+                            color: const Color(0xFF34D399),
                             borderRadius: BorderRadius.circular(3),
                           ),
                         ),

@@ -1,3 +1,4 @@
+
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/material.dart';
@@ -109,7 +110,6 @@ class _HomePageState extends State<HomePage> {
         curve: Curves.easeInOut,
       );
     });
-
   }
 
   @override
@@ -306,10 +306,14 @@ class _HomePageState extends State<HomePage> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: selected ? 0.26 : 0.12),
+            color: selected
+                ? const Color(0xFFD1FAE5)
+                : const Color(0xFF047857).withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: Colors.white.withValues(alpha: selected ? 0.8 : 0.25),
+              color: selected
+                  ? const Color(0xFF047857)
+                  : const Color(0xFF047857).withValues(alpha: 0.2),
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -319,25 +323,18 @@ class _HomePageState extends State<HomePage> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: const Color(0xFF064E3B),
                     fontSize: 16,
-                    fontWeight: selected ? FontWeight.bold : FontWeight.w500,
+                    fontWeight:
+                        selected ? FontWeight.bold : FontWeight.w500,
                   ),
                 ),
               ),
               if (selected)
-                Container(
-                  width: 26,
-                  height: 26,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white,
-                  ),
-                  child: const Icon(
-                    Icons.check_rounded,
-                    color: _pink,
-                    size: 18,
-                  ),
+                const Icon(
+                  Icons.check_circle,
+                  color: Color(0xFF047857),
+                  size: 22,
                 ),
             ],
           ),
@@ -527,8 +524,29 @@ class _HomePageState extends State<HomePage> {
   Widget _buildPromoSlide(_Promo promo) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.all(16),
-      decoration: _glass(radius: 28, alpha: 0.18),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFF047857),
+            Color(0xFF064E3B),
+            Color(0xFF022C22),
+          ],
+        ),
+        border: Border.all(
+          color: Colors.white.withValues(alpha: 0.2),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF047857).withValues(alpha: 0.25),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           Expanded(
@@ -540,10 +558,10 @@ class _HomePageState extends State<HomePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 5,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
+                    color: const Color(0xFF10B981),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -566,7 +584,7 @@ class _HomePageState extends State<HomePage> {
                     ],
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: Alignment.centerLeft,
@@ -574,42 +592,51 @@ class _HomePageState extends State<HomePage> {
                     promo.big,
                     style: const TextStyle(
                       color: Colors.white,
-                      fontSize: 40,
+                      fontSize: 38,
                       fontWeight: FontWeight.w800,
                       height: 1.05,
                     ),
                   ),
                 ),
+                const SizedBox(height: 4),
                 Text(
                   promo.sub,
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
+                  style: const TextStyle(
+                    color: Color(0xFFD1FAE5),
+                    fontSize: 14,
+                  ),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 14),
                 InkWell(
                   onTap: () => openDetails(promo.product),
                   borderRadius: BorderRadius.circular(20),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 14,
-                      vertical: 8,
+                      vertical: 9,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
+                      color: Colors.white,
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'Order Now',
+                          'Shop Now',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: Color(0xFF047857),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
-                        Icon(Icons.chevron_right, color: Colors.white, size: 18),
+                        SizedBox(width: 4),
+                        Icon(
+                          Icons.arrow_forward,
+                          color: Color(0xFF047857),
+                          size: 17,
+                        ),
                       ],
                     ),
                   ),
@@ -617,13 +644,19 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 12),
           Expanded(
             flex: 4,
             child: Container(
               padding: const EdgeInsets.all(8),
-              decoration: productTileDecoration(20),
-              child: productImage(promo.product, iconSize: 50),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: productImage(
+                promo.product,
+                iconSize: 50,
+              ),
             ),
           ),
         ],
@@ -833,7 +866,7 @@ class _HomePageState extends State<HomePage> {
                         height: 34,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFFFE3E8),
+                          color: Color(0xFFD1FAE5),
                         ),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -958,18 +991,22 @@ class _HomePageState extends State<HomePage> {
                 width: 46,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: selected ? Colors.white : Colors.transparent,
+                  color: selected
+                      ? const Color(0xFFD1FAE5)
+                      : Colors.transparent,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Center(
                   child: Badge(
                     isLabelVisible: badge > 0,
                     backgroundColor: Colors.white,
-                    textColor: _pink,
+                    textColor: const Color(0xFF047857),
                     label: Text('$badge'),
                     child: Icon(
                       selected ? activeIcon : icon,
-                      color: selected ? _pink : Colors.white,
+                      color: selected
+                          ? const Color(0xFF047857)
+                          : Colors.white,
                       size: 24,
                     ),
                   ),
@@ -1012,7 +1049,7 @@ class _HomePageState extends State<HomePage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC5102F).withValues(alpha: 0.92),
+                    color: const Color(0xFF064E3B).withValues(alpha: 0.96),
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
                       color: Colors.white.withValues(alpha: 0.3),

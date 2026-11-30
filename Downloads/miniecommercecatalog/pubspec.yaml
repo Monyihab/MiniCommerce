@@ -55,24 +55,14 @@ flutter:
   uses-material-design: true
 
   assets:
-    - assets/girl_hair.png
-    - assets/girl_body.png
     - assets/AAST.png
-    - assets/LoginImage.jpg
-    - assets/fox_body.png
-    - assets/fox_tail.png
-    - assets/fox_ear_left.png
-    - assets/fox_ear_right.png
-    - assets/iris_left.png
-    - assets/iris_right.png
     - assets/SmartWatch.png
     - assets/Headphones.png
     - assets/CoffeMug.png
     - assets/CasualShirt.png
     - assets/RunningShoes.png
     - assets/TravelBackpack.png
-    - assets/girl.png
-    - assets/tondro_star.png
+    - assets/TreesMiniMart.JPG
     
 
 
@@ -106,25 +96,24 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
 flutter_launcher_icons:
-  image_path: "assets/app_icon.png"
+  image_path: "assets/MiniMart_Icon.png"
   android: true
   ios: true
   remove_alpha_ios: true
-  adaptive_icon_background: "#180107"
-  adaptive_icon_foreground: "assets/app_icon_foreground.png"
 
   web:
     generate: true
-    image_path: "assets/app_icon.png"
-    background_color: "#180107"
-    theme_color: "#FF1744"
+    image_path: "assets/MiniMart_Icon.png"
+    background_color: "#064E3B"
+    theme_color: "#047857"
 
   windows:
     generate: true
-    image_path: "assets/app_icon.png"
+    image_path: "assets/MiniMart_Icon.png"
     icon_size: 256
 
   macos:
     generate: true
-    image_path: "assets/app_icon.png"
+    image_path: "assets/MiniMart_Icon.png"
