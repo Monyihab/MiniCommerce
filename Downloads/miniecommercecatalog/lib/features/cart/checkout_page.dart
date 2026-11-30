@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/product_image.dart';
 import 'order_confirmation_page.dart';
-import '../../core/utils/page_transitions.dart';
 import '../../core/widgets/app_snackbar.dart';
 
 class CheckoutPage extends StatefulWidget {
@@ -72,7 +72,9 @@ class _CheckoutPageState extends State<CheckoutPage> {
 
     Navigator.pushReplacement(
       context,
-      slideFadeRoute(page: OrderConfirmationPage(order: order)),
+      MaterialPageRoute(
+        builder: (context) => OrderConfirmationPage(order: order),
+      ),
     );
 
     cart.clear();
@@ -92,7 +94,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             child: Icon(
               canDecrease ? Icons.remove : Icons.delete_outline,
               size: 18,
-              color: Colors.white,
+              color: kPrimaryGreen,
             ),
           ),
         ),
@@ -100,15 +102,15 @@ class _CheckoutPageState extends State<CheckoutPage> {
           constraints: const BoxConstraints(minWidth: 40),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.35)),
+            color: kAccentGreen,
+            border: Border.all(color: kAccentGreen),
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
             '${item.quantity}',
             textAlign: TextAlign.center,
             style: const TextStyle(
-              color: Colors.white,
+              color: kTextPrimary,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -118,7 +120,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           customBorder: const CircleBorder(),
           child: const Padding(
             padding: EdgeInsets.all(6),
-            child: Icon(Icons.add, size: 18, color: Colors.white),
+            child: Icon(Icons.add, size: 18, color: kPrimaryGreen),
           ),
         ),
       ],
@@ -148,7 +150,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: kTextPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -156,13 +158,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const SizedBox(height: 4),
                 Text(
                   item.product.category,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                  style: const TextStyle(color: kTextSecondary, fontSize: 13),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   egp(item.total),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: kPrimaryGreen,
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                   ),
@@ -187,7 +189,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 Text(
                   'Shipping: ${egp(cart.shipping)}',
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: kTextPrimary,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
@@ -195,12 +197,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
                 const SizedBox(height: 4),
                 const Text(
                   shippingName,
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: kTextSecondary),
                 ),
               ],
             ),
           ),
-          const Icon(Icons.local_shipping_outlined, color: Colors.white),
+          const Icon(Icons.local_shipping_outlined, color: kPrimaryGreen),
         ],
       ),
     );
@@ -226,8 +228,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
                   controller: _codeController,
                   textCapitalization: TextCapitalization.characters,
                   onSubmitted: (_) => _applyCode(),
-                  style: const TextStyle(color: Colors.white),
-                  cursorColor: Colors.white,
+                  style: const TextStyle(color: kTextPrimary),
+                  cursorColor: kPrimaryGreen,
                   decoration: glassInput(
                     dense: true,
                     radius: 24,
@@ -258,13 +260,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
               label: Text(
                 '$applied  (-10%)',
                 style: const TextStyle(
-                  color: kPink,
+                  color: kPrimaryGreen,
                   fontWeight: FontWeight.bold,
                   fontSize: 12,
                 ),
               ),
               backgroundColor: Colors.white,
-              deleteIconColor: kPink,
+              deleteIconColor: kPrimaryGreen,
               side: BorderSide.none,
               deleteIcon: const Icon(Icons.close, size: 14),
               onDeleted: cart.removeCode,
@@ -289,7 +291,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             child: Text(
               label,
               style: TextStyle(
-                color: Colors.white,
+                color: kTextPrimary,
                 fontSize: bold ? 17 : 15,
                 fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               ),
@@ -298,7 +300,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
           Text(
             value,
             style: TextStyle(
-              color: color ?? Colors.white,
+              color: color ?? kTextPrimary,
               fontSize: bold ? 18 : 15,
               fontWeight: bold ? FontWeight.bold : FontWeight.w500,
             ),
@@ -323,11 +325,11 @@ class _CheckoutPageState extends State<CheckoutPage> {
             _summaryRow(
               'Discount',
               '- ${egp(cart.discount)}',
-              color: kSoftGreen,
+              color: kAccentGreen,
             ),
           _summaryRow('Shipping', egp(cart.shipping)),
-          Divider(height: 20, color: Colors.white.withValues(alpha: 0.25)),
-          _summaryRow('Total', egp(cart.total), bold: true, color: Colors.white),
+          Divider(height: 20, color: kSoftGreen),
+          _summaryRow('Total', egp(cart.total), bold: true, color: kPrimaryGreen),
         ],
       ),
     );
@@ -346,13 +348,13 @@ class _CheckoutPageState extends State<CheckoutPage> {
               children: [
                 const Text(
                   'Amount to be paid',
-                  style: TextStyle(color: Colors.white70),
+                  style: TextStyle(color: kTextSecondary),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   egp(cart.total),
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: kPrimaryGreen,
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                   ),
@@ -394,14 +396,14 @@ class _CheckoutPageState extends State<CheckoutPage> {
           children: [
             const Icon(
               Icons.shopping_cart_outlined,
-              color: Colors.white,
+              color: kPrimaryGreen,
               size: 56,
             ),
             const SizedBox(height: 12),
             const Text(
               'Your cart is empty',
               style: TextStyle(
-                color: Colors.white,
+                color: kTextPrimary,
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
               ),
@@ -409,7 +411,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
             const SizedBox(height: 6),
             const Text(
               'Add some products to get started.',
-              style: TextStyle(color: Colors.white70),
+              style: TextStyle(color: kTextSecondary),
             ),
             const SizedBox(height: 20),
             SizedBox(

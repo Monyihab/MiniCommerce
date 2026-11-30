@@ -11,13 +11,11 @@ import '../cart/checkout_page.dart';
 import '../profile/profile_page.dart';
 import '../../core/widgets/glass_scrollbar.dart';
 import '../../core/theme/app_theme.dart';
-import '../../core/utils/page_transitions.dart';
-import 'widgets/guide_message.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/glass_sheet.dart';
 
-const Color _pink = Color(0xFFFF1744);
-const Color _deepRed = Color(0xFFB30B27);
+const Color _pink = Color(0xFF10B981);
+const Color _deepRed = Color(0xFF064E3B);
 
 BoxDecoration _glass({double radius = 24, double alpha = 0.16}) {
   return BoxDecoration(
@@ -95,7 +93,6 @@ class _HomePageState extends State<HomePage> {
   int _navIndex = 0;
   int _sort = 0;
   bool _favoritesOnly = false;
-  bool _showGuide = false;
   String _query = '';
 
   @override
@@ -113,13 +110,6 @@ class _HomePageState extends State<HomePage> {
       );
     });
 
-    Future.delayed(const Duration(milliseconds: 800), () {
-      if (mounted) {
-        setState(() {
-          _showGuide = true;
-        });
-      }
-    });
   }
 
   @override
@@ -192,21 +182,21 @@ class _HomePageState extends State<HomePage> {
   void openDetails(Product product) {
     Navigator.push(
       context,
-      slideFadeRoute(page: DetailsPage(product: product)),
+      MaterialPageRoute(builder: (context) => DetailsPage(product: product)),
     );
   }
 
   void _openCart() {
     Navigator.push(
       context,
-      slideFadeRoute(page: const CheckoutPage()),
+      MaterialPageRoute(builder: (context) => const CheckoutPage()),
     );
   }
 
   void _openProfile() {
     Navigator.push(
       context,
-      slideFadeRoute(page: const ProfilePage()),
+      MaterialPageRoute(builder: (context) => const ProfilePage()),
     );
   }
 
@@ -1171,26 +1161,6 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-            if (_showGuide)
-              Positioned(
-                left: 12,
-                right: 12,
-                bottom: 96 + deviceBottom,
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 560),
-                    child: GuideMessage(
-                      onClosed: () {
-                        if (mounted) {
-                          setState(() {
-                            _showGuide = false;
-                          });
-                        }
-                      },
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),

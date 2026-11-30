@@ -1,11 +1,17 @@
+
 import 'package:flutter/material.dart';
+
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/theme/app_colors.dart';
 
 class OrderConfirmationPage extends StatelessWidget {
   final OrderSummary order;
 
-  const OrderConfirmationPage({super.key, required this.order});
+  const OrderConfirmationPage({
+    super.key,
+    required this.order,
+  });
 
   Widget _row(
     String label,
@@ -14,23 +20,24 @@ class OrderConfirmationPage extends StatelessWidget {
     Color? color,
   }) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         children: [
           Expanded(
             child: Text(
               label,
               style: TextStyle(
-                color: Colors.white,
-                fontSize: bold ? 17 : 14,
-                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
+                color: kTextSecondary,
+                fontSize: bold ? 16 : 14,
+                fontWeight:
+                    bold ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           ),
           Text(
             value,
             style: TextStyle(
-              color: color ?? Colors.white,
+              color: color ?? kDarkEmerald,
               fontSize: bold ? 19 : 14,
               fontWeight: FontWeight.bold,
             ),
@@ -38,10 +45,6 @@ class OrderConfirmationPage extends StatelessWidget {
         ],
       ),
     );
-  }
-
-  Widget _divider(double height) {
-    return Divider(height: height, color: Colors.white.withValues(alpha: 0.25));
   }
 
   @override
@@ -62,104 +65,132 @@ class OrderConfirmationPage extends StatelessWidget {
             children: [
               Center(
                 child: Container(
-                  width: 84,
-                  height: 84,
+                  width: 88,
+                  height: 88,
                   decoration: const BoxDecoration(
                     shape: BoxShape.circle,
-                    color: Colors.white,
+                    color: kSoftGreen,
                   ),
                   child: const Icon(
                     Icons.check_rounded,
-                    color: kPink,
+                    color: kPrimaryGreen,
                     size: 56,
                   ),
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 18),
               Text(
                 'Thank you, ${UserSession.name}!',
                 textAlign: TextAlign.center,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: kDarkEmerald,
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               const Text(
                 'Your order has been placed successfully.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white70),
+                style: TextStyle(
+                  color: kTextSecondary,
+                  fontSize: 14,
+                ),
               ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               Center(
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 6,
+                    horizontal: 16,
+                    vertical: 9,
                   ),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: kSoftGreen,
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     'Order ${order.number}',
                     style: const TextStyle(
-                      color: kPink,
+                      color: kDarkEmerald,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
                 ),
               ),
-              _divider(32),
+              const Divider(
+                height: 32,
+                color: kSoftGreen,
+              ),
               ...order.items.map(
                 (item) => _row(
                   '${item.quantity} x ${item.product.name}',
                   egp(item.total),
                 ),
               ),
-              _divider(24),
+              const Divider(
+                height: 28,
+                color: kSoftGreen,
+              ),
               _row('Subtotal', egp(order.subtotal)),
               if (order.discount > 0)
                 _row(
                   'Discount',
                   '- ${egp(order.discount)}',
-                  color: kSoftGreen,
+                  color: kSuccess,
                 ),
               _row('Shipping', egp(order.shipping)),
-              const SizedBox(height: 4),
-              _row('Total', egp(order.total), bold: true),
-              const SizedBox(height: 18),
+              const SizedBox(height: 6),
+              _row(
+                'Total',
+                egp(order.total),
+                bold: true,
+                color: kPrimaryGreen,
+              ),
+              const SizedBox(height: 22),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.local_shipping_outlined,
-                    color: Colors.white70,
-                    size: 18,
+                    color: kPrimaryGreen,
+                    size: 20,
                   ),
                   SizedBox(width: 8),
                   Flexible(
                     child: Text(
                       'Estimated delivery: 3-5 working days',
-                      style: TextStyle(color: Colors.white70),
+                      style: TextStyle(
+                        color: kTextSecondary,
+                      ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 20),
-              ElevatedButton.icon(
-                style: whiteButtonStyle(padding: const EdgeInsets.all(14)),
-                onPressed: () {
-                  Navigator.popUntil(
-                    context,
-                    (route) => route.settings.name == '/home',
-                  );
-                },
-                icon: const Icon(Icons.storefront),
-                label: const Text(
-                  'Continue Shopping',
-                  style: TextStyle(fontWeight: FontWeight.bold),
+              const SizedBox(height: 24),
+              SizedBox(
+                height: 52,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kPrimaryGreen,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  onPressed: () {
+                    Navigator.popUntil(
+                      context,
+                      (route) => route.settings.name == '/home',
+                    );
+                  },
+                  icon: const Icon(Icons.storefront),
+                  label: const Text(
+                    'Continue Shopping',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
                 ),
               ),
             ],
