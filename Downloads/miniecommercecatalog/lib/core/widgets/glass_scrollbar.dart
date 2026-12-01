@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class GlassScrollbar extends StatefulWidget {
   final ScrollController controller;
@@ -33,16 +32,14 @@ class _GlassScrollbarState extends State<GlassScrollbar> {
   }
 
   bool _onScroll(ScrollNotification notification) {
-    if (notification.depth == 0 &&
-        notification.metrics.axis == Axis.vertical) {
+    if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
       _update(notification.metrics);
     }
     return false;
   }
 
   bool _onMetrics(ScrollMetricsNotification notification) {
-    if (notification.depth == 0 &&
-        notification.metrics.axis == Axis.vertical) {
+    if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
       _update(notification.metrics);
     }
     return false;
@@ -84,14 +81,12 @@ class _GlassScrollbarState extends State<GlassScrollbar> {
 
     final trackHeight = constraints.maxHeight;
     final viewport = m.viewportDimension;
-    final thumbHeight =
-        (trackHeight * viewport / (max + viewport))
-            .clamp(56.0, trackHeight)
-            .toDouble();
-    final travel =
-        (trackHeight - thumbHeight)
-            .clamp(1.0, double.infinity)
-            .toDouble();
+    final thumbHeight = (trackHeight * viewport / (max + viewport))
+        .clamp(56.0, trackHeight)
+        .toDouble();
+    final travel = (trackHeight - thumbHeight)
+        .clamp(1.0, double.infinity)
+        .toDouble();
     final progress = (m.pixels / max).clamp(0.0, 1.0).toDouble();
     final thumbTop = travel * progress;
     final side = _dragging ? 2.0 : 3.0;
@@ -152,20 +147,13 @@ class _GlassScrollbarState extends State<GlassScrollbar> {
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
                       colors: _dragging
-                          ? const [
-                              Color(0xFF123D28),
-                              Color(0xFF267A45),
-                            ]
-                          : const [
-                              Color(0xFF4A9A65),
-                              Color(0xFF267A45),
-                            ],
+                          ? const [Color(0xFF123D28), Color(0xFF267A45)]
+                          : const [Color(0xFF4A9A65), Color(0xFF267A45)],
                     ),
                     borderRadius: BorderRadius.circular(8),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF123D28)
-                            .withValues(alpha: 0.20),
+                        color: const Color(0xFF123D28).withValues(alpha: 0.20),
                         blurRadius: 6,
                         offset: const Offset(0, 2),
                       ),

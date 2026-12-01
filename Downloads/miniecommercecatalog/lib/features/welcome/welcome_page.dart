@@ -1,5 +1,5 @@
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/material.dart';
 import '../auth/login_page.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -26,14 +26,8 @@ class WelcomePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(28),
                   child: Row(
                     children: [
-                      Expanded(
-                        flex: 5,
-                        child: _buildForestPanel(true),
-                      ),
-                      Expanded(
-                        flex: 5,
-                        child: _buildWelcomeContent(context),
-                      ),
+                      Expanded(flex: 5, child: _buildForestPanel(true)),
+                      Expanded(flex: 5, child: _buildWelcomeContent(context)),
                     ],
                   ),
                 ),
@@ -128,10 +122,7 @@ class WelcomePage extends StatelessWidget {
   Widget _buildWelcomeContent(BuildContext context) {
     return Container(
       color: lightGreen,
-      padding: const EdgeInsets.symmetric(
-        horizontal: 30,
-        vertical: 45,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 45),
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 430),
@@ -226,18 +217,11 @@ class WelcomePage extends StatelessWidget {
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.eco_rounded,
-                    color: primaryGreen,
-                    size: 17,
-                  ),
+                  Icon(Icons.eco_rounded, color: primaryGreen, size: 17),
                   SizedBox(width: 7),
                   Text(
                     'A fresh shopping experience awaits',
-                    style: TextStyle(
-                      color: Color(0xFF718078),
-                      fontSize: 12,
-                    ),
+                    style: TextStyle(color: Color(0xFF718078), fontSize: 12),
                   ),
                 ],
               ),
@@ -248,4 +232,3 @@ class WelcomePage extends StatelessWidget {
     );
   }
 }
-

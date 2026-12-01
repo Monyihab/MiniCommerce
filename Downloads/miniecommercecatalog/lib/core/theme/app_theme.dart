@@ -1,19 +1,15 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../state/app_state.dart';
-import '../widgets/glass_scrollbar.dart';
 import 'app_colors.dart';
+
 const Color kPink = kPrimaryGreen;
 const Color kDeepRed = kDarkEmerald;
 const Color kNavRed = kPrimaryGreen;
 const Color kSoftPink = kSoftGreen;
 
-BoxDecoration glassDecoration({
-  double radius = 24,
-  double alpha = 1,
-}) {
+BoxDecoration glassDecoration({double radius = 24, double alpha = 1}) {
   return BoxDecoration(
     color: Colors.white.withValues(alpha: alpha),
     borderRadius: BorderRadius.circular(radius),
@@ -38,11 +34,7 @@ class GradientBackground extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            kDarkEmerald,
-            kPrimaryGreen,
-            kAccentGreen,
-          ],
+          colors: [kDarkEmerald, kPrimaryGreen, kAccentGreen],
         ),
       ),
     );
@@ -73,21 +65,14 @@ class GlassCircleButton extends StatelessWidget {
         child: Container(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: kSoftGreen,
-          ),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: kSoftGreen),
           child: Center(
             child: Badge(
               isLabelVisible: badge > 0,
               backgroundColor: kPrimaryGreen,
               textColor: Colors.white,
               label: Text('$badge'),
-              child: Icon(
-                icon,
-                color: kDarkEmerald,
-                size: 24,
-              ),
+              child: Icon(icon, color: kDarkEmerald, size: 24),
             ),
           ),
         ),
@@ -135,7 +120,8 @@ class GlassPage extends StatelessWidget {
                 const SizedBox(width: 14),
               ],
               Expanded(
-                child: titleWidget ??
+                child:
+                    titleWidget ??
                     Text(
                       title ?? '',
                       maxLines: 1,
@@ -169,7 +155,7 @@ class GlassPage extends StatelessWidget {
             children: [
               _header(context),
               Expanded(child: body),
-              if (bottomBar != null) bottomBar!,
+              ?bottomBar,
             ],
           ),
         ),
@@ -218,8 +204,8 @@ class _GlassScrollViewState extends State<GlassScrollView> {
               constraints: BoxConstraints(
                 minHeight: widget.centered
                     ? (constraints.maxHeight - widget.padding.vertical)
-                        .clamp(0.0, double.infinity)
-                        .toDouble()
+                          .clamp(0.0, double.infinity)
+                          .toDouble()
                     : 0,
               ),
               child: Align(
@@ -227,9 +213,7 @@ class _GlassScrollViewState extends State<GlassScrollView> {
                     ? Alignment.center
                     : Alignment.topCenter,
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: widget.maxWidth,
-                  ),
+                  constraints: BoxConstraints(maxWidth: widget.maxWidth),
                   child: widget.child,
                 ),
               ),
@@ -271,11 +255,7 @@ class CardHeader extends StatelessWidget {
   final IconData icon;
   final String title;
 
-  const CardHeader({
-    super.key,
-    required this.icon,
-    required this.title,
-  });
+  const CardHeader({super.key, required this.icon, required this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -288,11 +268,7 @@ class CardHeader extends StatelessWidget {
             shape: BoxShape.circle,
             color: kSoftGreen,
           ),
-          child: Icon(
-            icon,
-            color: kPrimaryGreen,
-            size: 20,
-          ),
+          child: Icon(icon, color: kPrimaryGreen, size: 20),
         ),
         const SizedBox(width: 12),
         Text(
@@ -352,17 +328,14 @@ class SectionTitle extends StatelessWidget {
 }
 
 ButtonStyle whiteButtonStyle({
-  EdgeInsetsGeometry padding =
-      const EdgeInsets.symmetric(vertical: 16),
+  EdgeInsetsGeometry padding = const EdgeInsets.symmetric(vertical: 16),
 }) {
   return ElevatedButton.styleFrom(
     backgroundColor: Colors.white,
     foregroundColor: kPrimaryGreen,
     elevation: 0,
     padding: padding,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(30),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
   );
 }
 
@@ -374,9 +347,7 @@ ButtonStyle glassOutlinedButtonStyle({
     backgroundColor: kSoftGreen,
     side: const BorderSide(color: kAccentGreen),
     padding: padding,
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(30),
-    ),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
   );
 }
 
@@ -410,14 +381,8 @@ InputDecoration glassInput({
     hintStyle: const TextStyle(color: kTextSecondary),
     prefixIconColor: kPrimaryGreen,
     suffixIconColor: kPrimaryGreen,
-    errorStyle: const TextStyle(
-      color: kError,
-      fontWeight: FontWeight.bold,
-    ),
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: 16,
-      vertical: 15,
-    ),
+    errorStyle: const TextStyle(color: kError, fontWeight: FontWeight.bold),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
     enabledBorder: border(kSoftGreen),
     focusedBorder: border(kPrimaryGreen, 1.6),
     errorBorder: border(kError, 1.2),
@@ -430,11 +395,7 @@ class GlassBottomBar extends StatelessWidget {
   final Widget child;
   final double maxWidth;
 
-  const GlassBottomBar({
-    super.key,
-    required this.child,
-    this.maxWidth = 700,
-  });
+  const GlassBottomBar({super.key, required this.child, this.maxWidth = 700});
 
   @override
   Widget build(BuildContext context) {
@@ -446,10 +407,7 @@ class GlassBottomBar extends StatelessWidget {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 18,
-                vertical: 12,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: BoxDecoration(
                 color: kPrimaryGreen,
                 borderRadius: BorderRadius.circular(30),
@@ -473,10 +431,7 @@ class GlassBottomBar extends StatelessWidget {
 class CartHeaderButton extends StatelessWidget {
   final VoidCallback onTap;
 
-  const CartHeaderButton({
-    super.key,
-    required this.onTap,
-  });
+  const CartHeaderButton({super.key, required this.onTap});
 
   @override
   Widget build(BuildContext context) {

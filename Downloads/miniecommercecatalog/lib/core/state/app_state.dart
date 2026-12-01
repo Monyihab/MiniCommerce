@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../models/product.dart';
 
 const double shippingFee = 50;
@@ -73,8 +74,7 @@ class OrderSummary {
     this.code,
   });
 
-  int get itemCount =>
-      items.fold<int>(0, (sum, item) => sum + item.quantity);
+  int get itemCount => items.fold<int>(0, (sum, item) => sum + item.quantity);
 }
 
 final List<OrderSummary> orderHistory = [];
@@ -89,8 +89,7 @@ class Cart extends ChangeNotifier {
 
   bool get isEmpty => _items.isEmpty;
 
-  int get itemCount =>
-      _items.fold<int>(0, (sum, item) => sum + item.quantity);
+  int get itemCount => _items.fold<int>(0, (sum, item) => sum + item.quantity);
 
   double get subtotal =>
       _items.fold<double>(0, (sum, item) => sum + item.total);

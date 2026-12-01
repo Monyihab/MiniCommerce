@@ -5,7 +5,7 @@
 // gestures. You can also use WidgetTester to find child widgets in the widget
 // tree, read text, and verify that the values of widget properties are correct.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:miniecommercecatalog/main.dart';
 
@@ -13,7 +13,7 @@ void main() {
   testWidgets('Counter increments smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     // CHANGED: Fixed casing to match a standard PascalCase widget class name
-    await tester.pumpWidget(const Miniecommercecatalog()); 
+    await tester.pumpWidget(const Miniecommercecatalog());
 
     // Verify that our counter starts at 0.
     expect(find.text('0'), findsOneWidget);

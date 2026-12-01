@@ -1,5 +1,5 @@
+import 'package:material_ui/material_ui.dart';
 
-import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
@@ -156,10 +156,7 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         backgroundColor: Colors.white,
-        title: const Text(
-          'Logout',
-          style: TextStyle(color: kDarkEmerald),
-        ),
+        title: const Text('Logout', style: TextStyle(color: kDarkEmerald)),
         content: const Text(
           'Are you sure you want to log out?',
           style: TextStyle(color: kTextSecondary),
@@ -291,10 +288,7 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
-        title: const Text(
-          'Coupons',
-          style: TextStyle(color: kDarkEmerald),
-        ),
+        title: const Text('Coupons', style: TextStyle(color: kDarkEmerald)),
         content: Text(
           '$discountCode: 10% off your order.\nApply it on the checkout screen.',
           style: const TextStyle(color: kTextSecondary),
@@ -321,10 +315,7 @@ class _ProfilePageState extends State<ProfilePage> {
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: Colors.white,
-        title: const Text(
-          'Track Order',
-          style: TextStyle(color: kDarkEmerald),
-        ),
+        title: const Text('Track Order', style: TextStyle(color: kDarkEmerald)),
         content: Text(
           'Order ${latest.number}\n'
           'Status: Processing\n'
@@ -404,40 +395,43 @@ class _ProfilePageState extends State<ProfilePage> {
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: kSoftGreen),
       ),
-      child: ListTile(
-        onTap: onTap,
-        leading: Container(
-          width: 42,
-          height: 42,
-          decoration: const BoxDecoration(
-            color: kSoftGreen,
-            shape: BoxShape.circle,
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          onTap: onTap,
+          leading: Container(
+            width: 42,
+            height: 42,
+            decoration: const BoxDecoration(
+              color: kSoftGreen,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: kPrimaryGreen),
           ),
-          child: Icon(icon, color: kPrimaryGreen),
-        ),
-        title: Text(
-          title,
-          style: const TextStyle(
-            color: kDarkEmerald,
-            fontWeight: FontWeight.w600,
+          title: Text(
+            title,
+            style: const TextStyle(
+              color: kDarkEmerald,
+              fontWeight: FontWeight.w600,
+            ),
           ),
+          subtitle: subtitle == null
+              ? null
+              : Text(subtitle, style: const TextStyle(color: kTextSecondary)),
+          trailing:
+              trailing ?? const Icon(Icons.chevron_right, color: kPrimaryGreen),
         ),
-        subtitle: subtitle == null
-            ? null
-            : Text(
-                subtitle,
-                style: const TextStyle(color: kTextSecondary),
-              ),
-        trailing: trailing ??
-            const Icon(Icons.chevron_right, color: kPrimaryGreen),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final initial =
-        UserSession.name.isEmpty ? '?' : UserSession.name[0].toUpperCase();
+    final initial = UserSession.name.isEmpty
+        ? '?'
+        : UserSession.name[0].toUpperCase();
 
     return GlassPage(
       maxWidth: 600,

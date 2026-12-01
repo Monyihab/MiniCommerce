@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
@@ -199,10 +200,7 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'Sign in to continue shopping.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 15),
               ),
               const SizedBox(height: 30),
               TextFormField(
@@ -259,10 +257,7 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: _login,
                   child: const Text(
                     'Login',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                   ),
                 ),
               ),
@@ -270,10 +265,7 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'Enjoy a fresh shopping experience!',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 13),
               ),
             ],
           ),
@@ -283,15 +275,8 @@ class _LoginPageState extends State<LoginPage> {
 
     return Container(
       color: const Color(0xFFF4F8F2),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 30,
-        vertical: 38,
-      ),
-      child: isWide
-          ? SingleChildScrollView(
-              child: formContent,
-            )
-          : formContent,
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 38),
+      child: isWide ? SingleChildScrollView(child: formContent) : formContent,
     );
   }
 
@@ -310,10 +295,9 @@ class _LoginPageState extends State<LoginPage> {
             final isWide = constraints.maxWidth >= 800;
 
             if (isWide) {
-              final panelHeight =
-                  (MediaQuery.sizeOf(context).height - 150)
-                      .clamp(400.0, 850.0)
-                      .toDouble();
+              final panelHeight = (MediaQuery.sizeOf(context).height - 150)
+                  .clamp(400.0, 850.0)
+                  .toDouble();
 
               return SizedBox(
                 height: panelHeight,
@@ -322,14 +306,8 @@ class _LoginPageState extends State<LoginPage> {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        flex: 5,
-                        child: _buildForestPanel(true),
-                      ),
-                      Expanded(
-                        flex: 5,
-                        child: _buildLoginForm(true),
-                      ),
+                      Expanded(flex: 5, child: _buildForestPanel(true)),
+                      Expanded(flex: 5, child: _buildLoginForm(true)),
                     ],
                   ),
                 ),

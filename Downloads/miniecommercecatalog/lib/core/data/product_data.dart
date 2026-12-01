@@ -1,4 +1,3 @@
-
 import '../models/product.dart';
 
 const Product headphones = Product(

@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/product.dart';
 import '../../core/state/app_state.dart';
@@ -12,17 +11,12 @@ import '../cart/checkout_page.dart';
 class DetailsPage extends StatelessWidget {
   final Product product;
 
-  const DetailsPage({
-    super.key,
-    required this.product,
-  });
+  const DetailsPage({super.key, required this.product});
 
   void _openCart(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (context) => const CheckoutPage(),
-      ),
+      MaterialPageRoute(builder: (context) => const CheckoutPage()),
     );
   }
 
@@ -44,11 +38,7 @@ class DetailsPage extends StatelessWidget {
       title: 'Product Details',
       backTooltip: 'Back to Home',
       maxWidth: 700,
-      actions: [
-        CartHeaderButton(
-          onTap: () => _openCart(context),
-        ),
-      ],
+      actions: [CartHeaderButton(onTap: () => _openCart(context))],
       body: GlassScrollView(
         maxWidth: 700,
         padding: const EdgeInsets.all(18),
@@ -111,10 +101,7 @@ class DetailsPage extends StatelessWidget {
                   const SizedBox(height: 16),
                   const Text(
                     'Price',
-                    style: TextStyle(
-                      color: kTextSecondary,
-                      fontSize: 14,
-                    ),
+                    style: TextStyle(color: kTextSecondary, fontSize: 14),
                   ),
                   const SizedBox(height: 5),
                   Text(

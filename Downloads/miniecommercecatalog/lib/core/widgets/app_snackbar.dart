@@ -1,6 +1,6 @@
-
 import 'dart:ui' as ui;
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 
 const Color _successGreen = Color(0xFF047857);
 const Color _darkGreen = Color(0xFF064E3B);
@@ -101,11 +101,7 @@ class _AppSnack extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.3),
                         ),
                       ),
-                      child: Icon(
-                        icon,
-                        color: _lightGreen,
-                        size: 22,
-                      ),
+                      child: Icon(icon, color: _lightGreen, size: 22),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -125,8 +121,7 @@ class _AppSnack extends StatelessWidget {
                       InkWell(
                         borderRadius: BorderRadius.circular(20),
                         onTap: () {
-                          ScaffoldMessenger.of(context)
-                              .hideCurrentSnackBar();
+                          ScaffoldMessenger.of(context).hideCurrentSnackBar();
                           onAction!();
                         },
                         child: Container(

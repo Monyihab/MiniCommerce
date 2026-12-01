@@ -1,7 +1,6 @@
-
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../../core/models/product.dart';
 import '../../core/data/product_data.dart';
@@ -12,26 +11,29 @@ import '../cart/checkout_page.dart';
 import '../profile/profile_page.dart';
 import '../../core/widgets/glass_scrollbar.dart';
 import '../../core/widgets/app_snackbar.dart';
-import '../../core/widgets/glass_sheet.dart';
 
 const Color _pink = Color(0xFF267A45);
 const Color _deepRed = Color(0xFF123D28);
 const Color _pageBackground = Color(0xFFF4F8F2);
 const Color _softGreen = Color(0xFFE2F0E2);
 const Color _mutedGreen = Color(0xFF718078);
+const double _maximumPrice = 2500;
 
-BoxDecoration _glass({double radius = 24, double alpha = 0.16}) {
+BoxDecoration _glass({
+  double radius = 24,
+  double alpha = 0.94,
+}) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    color: Colors.white.withValues(alpha: 0.94),
+    color: Colors.white.withValues(alpha: alpha),
     border: Border.all(
       color: const Color(0xFF267A45).withValues(alpha: 0.12),
     ),
     boxShadow: [
       BoxShadow(
-        color: const Color(0xFF123D28).withValues(alpha: 0.07),
+        color: Colors.black.withValues(alpha: 0.06),
         blurRadius: 18,
-        offset: const Offset(0, 7),
+        offset: const Offset(0, 8),
       ),
     ],
   );
@@ -88,26 +90,54 @@ class _HomePageState extends State<HomePage> {
   final ScrollController _scrollController = ScrollController();
   final PageController _pageController = PageController();
   final TextEditingController _searchController = TextEditingController();
+  final FocusNode _searchFocusNode = FocusNode();
   final GlobalKey _categoriesKey = GlobalKey();
   final GlobalKey _productsKey = GlobalKey();
   final Set<String> _favorites = {};
 
   Timer? _timer;
+
   int _bannerIndex = 0;
   int _categoryIndex = 0;
   int _navIndex = 0;
   int _sort = 0;
+
   bool _favoritesOnly = false;
+  bool _showSuggestions = false;
+
   String _query = '';
+
+  double _minPrice = 0;
+  double _maxPrice = _maximumPrice;
+  double _minRating = 0;
+
+  List<String> _recentSearches = [];
+
+  static const List<String> _sortOptions = [
+    'Recommended',
+    'Price: Low to High',
+    'Price: High to Low',
+    'Highest Rated',
+    'Name: A to Z',
+  ];
 
   @override
   void initState() {
     super.initState();
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!_pageController.hasClients) {
-        return;
+
+    _searchFocusNode.addListener(() {
+      if (mounted) {
+        setState(() {
+          _showSuggestions = _searchFocusNode.hasFocus;
+        });
       }
+    });
+
+    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
+      if (!_pageController.hasClients) return;
+
       final next = (_bannerIndex + 1) % _promos.length;
+
       _pageController.animateToPage(
         next,
         duration: const Duration(milliseconds: 500),
@@ -122,68 +152,159 @@ class _HomePageState extends State<HomePage> {
     _scrollController.dispose();
     _pageController.dispose();
     _searchController.dispose();
+    _searchFocusNode.dispose();
     super.dispose();
   }
 
   String get _greeting {
     final hour = DateTime.now().hour;
-    if (hour < 12) {
-      return 'Good Morning';
-    }
-    if (hour < 17) {
-      return 'Good Afternoon';
-    }
+    if (hour < 12) return 'Good Morning';
+    if (hour < 17) return 'Good Afternoon';
     return 'Good Evening';
   }
 
-  String get _firstName => UserSession.name.split(' ').first;
+  String get _firstName =>
+      UserSession.name.isEmpty ? 'there' : UserSession.name.split(' ').first;
 
   String get _productsTitle {
-    if (_favoritesOnly) {
-      return 'Favorites';
-    }
-    if (_query.trim().isNotEmpty) {
-      return 'Search Results';
-    }
-    if (_categoryIndex != 0) {
-      return _categories[_categoryIndex].label;
-    }
+    if (_favoritesOnly) return 'Favorites';
+    if (_query.trim().isNotEmpty) return 'Search Results';
+    if (_categoryIndex != 0) return _categories[_categoryIndex].label;
     return 'Featured Products';
   }
 
-  List<Product> get _visibleProducts {
-    var list = List<Product>.generate(productCount, productAt);
-
-    if (_favoritesOnly) {
-      list = list.where((p) => _favorites.contains(p.name)).toList();
-    }
-    if (_categoryIndex != 0) {
-      final label = _categories[_categoryIndex].label;
-      list = list.where((p) => p.category == label).toList();
-    }
-    final q = _query.trim().toLowerCase();
-    if (q.isNotEmpty) {
-      list = list
-          .where(
-            (p) =>
-                p.name.toLowerCase().contains(q) ||
-                p.category.toLowerCase().contains(q),
-          )
-          .toList();
-    }
-    if (_sort == 1) {
-      list.sort((a, b) => a.price.compareTo(b.price));
-    } else if (_sort == 2) {
-      list.sort((a, b) => b.price.compareTo(a.price));
-    }
-    return list;
+  double _productRating(Product product) {
+    return double.tryParse(_ratingFor(product.name)[0]) ?? 4.5;
   }
 
   List<String> _ratingFor(String name) {
     return _ratings[name] ?? const ['4.5', '100'];
   }
 
+  List<Product> get _allProducts {
+    return List<Product>.generate(productCount, productAt);
+  }
+
+  List<Product> get _visibleProducts {
+    var list = _allProducts;
+
+    if (_favoritesOnly) {
+      list = list.where((p) => _favorites.contains(p.name)).toList();
+    }
+
+    if (_categoryIndex != 0) {
+      final label = _categories[_categoryIndex].label;
+      list = list.where((p) => p.category == label).toList();
+    }
+
+    final q = _query.trim().toLowerCase();
+
+    if (q.isNotEmpty) {
+      list = list.where((p) {
+        return p.name.toLowerCase().contains(q) ||
+            p.category.toLowerCase().contains(q);
+      }).toList();
+    }
+
+    list = list.where((p) {
+      final price = p.price.toDouble();
+      final rating = _productRating(p);
+      return price >= _minPrice && price <= _maxPrice && rating >= _minRating;
+    }).toList();
+
+    switch (_sort) {
+      case 1:
+        list.sort((a, b) => a.price.compareTo(b.price));
+        break;
+      case 2:
+        list.sort((a, b) => b.price.compareTo(a.price));
+        break;
+      case 3:
+        list.sort((a, b) => _productRating(b).compareTo(_productRating(a)));
+        break;
+      case 4:
+        list.sort(
+          (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+        );
+        break;
+    }
+
+    return list;
+  }
+
+  List<Product> get _suggestedProducts {
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return [];
+
+    return _allProducts
+        .where((p) {
+          return p.name.toLowerCase().contains(q) ||
+              p.category.toLowerCase().contains(q);
+        })
+        .take(4)
+        .toList();
+  }
+
+  int get _activeFilterCount {
+    int count = 0;
+    if (_categoryIndex != 0) count++;
+    if (_minPrice > 0) count++;
+    if (_maxPrice < _maximumPrice) count++;
+    if (_minRating > 0) count++;
+    return count;
+  }
+
+  void _recordSearch(String value) {
+    final search = value.trim();
+    if (search.isEmpty) return;
+
+    setState(() {
+      _recentSearches.removeWhere(
+        (item) => item.toLowerCase() == search.toLowerCase(),
+      );
+
+      _recentSearches.insert(0, search);
+
+      if (_recentSearches.length > 5) {
+        _recentSearches = _recentSearches.sublist(0, 5);
+      }
+
+      _query = search;
+      _searchController.text = search;
+      _showSuggestions = false;
+    });
+
+    _searchFocusNode.unfocus();
+  }
+
+  void _selectSuggestion(Product product) {
+    _recordSearch(product.name);
+  }
+
+  void _clearSearch() {
+    setState(() {
+      _query = '';
+      _searchController.clear();
+    });
+
+    _searchFocusNode.requestFocus();
+  }
+
+  void _removeRecentSearch(String value) {
+    setState(() {
+      _recentSearches.remove(value);
+    });
+  }
+
+  void _clearRecentSearches() {
+    setState(() {
+      _recentSearches.clear();
+    });
+  }
+
   void openDetails(Product product) {
+    _searchFocusNode.unfocus();
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => DetailsPage(product: product)),
@@ -191,6 +312,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openCart() {
+    _searchFocusNode.unfocus();
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const CheckoutPage()),
@@ -198,6 +321,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _openProfile() {
+    _searchFocusNode.unfocus();
+
     Navigator.push(
       context,
       MaterialPageRoute(builder: (context) => const ProfilePage()),
@@ -226,9 +351,8 @@ class _HomePageState extends State<HomePage> {
 
   void _scrollTo(GlobalKey key) {
     final ctx = key.currentContext;
-    if (ctx == null) {
-      return;
-    }
+    if (ctx == null) return;
+
     Scrollable.ensureVisible(
       ctx,
       duration: const Duration(milliseconds: 400),
@@ -237,6 +361,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onNavTap(int index) {
+    _searchFocusNode.unfocus();
+
     switch (index) {
       case 0:
         setState(() {
@@ -244,9 +370,13 @@ class _HomePageState extends State<HomePage> {
           _favoritesOnly = false;
           _categoryIndex = 0;
           _sort = 0;
+          _minPrice = 0;
+          _maxPrice = _maximumPrice;
+          _minRating = 0;
           _query = '';
           _searchController.clear();
         });
+
         if (_scrollController.hasClients) {
           _scrollController.animateTo(
             0,
@@ -255,28 +385,34 @@ class _HomePageState extends State<HomePage> {
           );
         }
         break;
+
       case 1:
         setState(() {
           _navIndex = 1;
           _favoritesOnly = false;
         });
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _scrollTo(_categoriesKey);
         });
         break;
+
       case 2:
         setState(() {
           _navIndex = 2;
           _favoritesOnly = true;
           _categoryIndex = 0;
         });
+
         WidgetsBinding.instance.addPostFrameCallback((_) {
           _scrollTo(_productsKey);
         });
         break;
+
       case 3:
         _openCart();
         break;
+
       case 4:
         _openProfile();
         break;
@@ -289,76 +425,81 @@ class _HomePageState extends State<HomePage> {
       _favoritesOnly = false;
       _categoryIndex = 0;
       _sort = 0;
+      _minPrice = 0;
+      _maxPrice = _maximumPrice;
+      _minRating = 0;
       _query = '';
       _searchController.clear();
     });
   }
 
-  Widget _sortOption(int index, String label) {
-    final selected = _sort == index;
-
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () {
-          setState(() {
-            _sort = index;
-          });
-          Navigator.pop(context);
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(
-            color: selected
-                ? const Color(0xFFE2F0E2)
-                : const Color(0xFF267A45).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(
-              color: selected
-                  ? const Color(0xFF267A45)
-                  : const Color(0xFF267A45).withValues(alpha: 0.2),
-              width: selected ? 1.5 : 1,
-            ),
+  void _showNotifications() {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: _pageBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
           ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  style: TextStyle(
-                    color: _deepRed,
-                    fontSize: 16,
-                    fontWeight:
-                        selected ? FontWeight.bold : FontWeight.w500,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 64,
+                  height: 64,
+                  decoration: const BoxDecoration(
+                    color: _softGreen,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.notifications_active_rounded,
+                    color: _pink,
+                    size: 32,
                   ),
                 ),
-              ),
-              if (selected)
-                const Icon(
-                  Icons.check_circle,
-                  color: _pink,
-                  size: 22,
+                const SizedBox(height: 16),
+                const Text(
+                  'Notifications',
+                  style: TextStyle(
+                    color: _deepRed,
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-            ],
+                const SizedBox(height: 8),
+                const Text(
+                  "You're all caught up! We'll let you know when there's something new.",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _mutedGreen,
+                    fontSize: 14,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.pop(dialogContext),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _pink,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                    ),
+                    child: const Text('Got it'),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-
-  void _showSortSheet() {
-    const options = ['Default', 'Price: Low to High', 'Price: High to Low'];
-
-    showGlassSheet<void>(
-      context,
-      title: 'Sort by',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < options.length; i++) _sortOption(i, options[i]),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -374,14 +515,12 @@ class _HomePageState extends State<HomePage> {
         onTap: onTap,
         customBorder: const CircleBorder(),
         child: Container(
-          width: 50,
-          height: 50,
+          width: 46,
+          height: 46,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: Colors.white,
-            border: Border.all(
-              color: const Color(0xFF267A45).withValues(alpha: 0.12),
-            ),
+            border: Border.all(color: _pink.withValues(alpha: 0.12)),
           ),
           child: Center(
             child: Badge(
@@ -389,7 +528,7 @@ class _HomePageState extends State<HomePage> {
               backgroundColor: _deepRed,
               textColor: Colors.white,
               label: Text('$badge'),
-              child: Icon(icon, color: _pink, size: 25),
+              child: Icon(icon, color: _pink, size: 24),
             ),
           ),
         ),
@@ -398,24 +537,32 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildHeader() {
-    final initial =
-        UserSession.name.isEmpty ? '?' : UserSession.name[0].toUpperCase();
+    final initial = UserSession.name.isEmpty
+        ? '?'
+        : UserSession.name[0].toUpperCase();
 
     return Row(
       children: [
         InkWell(
           onTap: _openProfile,
-          customBorder: const CircleBorder(),
+          borderRadius: BorderRadius.circular(30),
           child: Container(
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(
-                color: _pink.withValues(alpha: 0.22),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF267A45), Color(0xFF9BCBA2)],
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: _pink.withValues(alpha: 0.18),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: CircleAvatar(
-              radius: 24,
+              radius: 25,
               backgroundColor: _softGreen,
               child: Text(
                 initial,
@@ -428,28 +575,33 @@ class _HomePageState extends State<HomePage> {
             ),
           ),
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 _greeting,
-                style: const TextStyle(color: _mutedGreen, fontSize: 14),
+                style: const TextStyle(color: _mutedGreen, fontSize: 13),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: 3),
               Text(
-                'Hello $_firstName! 👋',
+                'Hello $_firstName!',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
                   color: _deepRed,
-                  fontSize: 22,
+                  fontSize: 21,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ],
           ),
+        ),
+        _circleButton(
+          icon: Icons.notifications_none_rounded,
+          tooltip: 'Notifications',
+          onTap: _showNotifications,
         ),
         const SizedBox(width: 8),
         _circleButton(
@@ -457,7 +609,7 @@ class _HomePageState extends State<HomePage> {
           tooltip: 'Favorites',
           onTap: () => _onNavTap(2),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         ListenableBuilder(
           listenable: cart,
           builder: (context, _) {
@@ -473,10 +625,65 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
+  Widget _buildDeliveryInfo() {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
+      decoration: BoxDecoration(
+        color: _softGreen.withValues(alpha: 0.75),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _pink.withValues(alpha: 0.12)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.local_shipping_outlined,
+              color: _pink,
+              size: 22,
+            ),
+          ),
+          const SizedBox(width: 12),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'SHOP WITH EASE',
+                  style: TextStyle(
+                    color: _mutedGreen,
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1,
+                  ),
+                ),
+                SizedBox(height: 3),
+                Text(
+                  'Find your next favorite thing',
+                  style: TextStyle(
+                    color: _deepRed,
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.eco_outlined, color: _pink, size: 23),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSearchBar() {
     return Container(
       padding: const EdgeInsets.fromLTRB(18, 6, 8, 6),
-      decoration: _glass(radius: 32, alpha: 0.18),
+      decoration: _glass(radius: 28),
       child: Row(
         children: [
           const Icon(Icons.search, color: _pink),
@@ -484,12 +691,15 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             child: TextField(
               controller: _searchController,
+              focusNode: _searchFocusNode,
+              textInputAction: TextInputAction.search,
               onChanged: (value) {
                 setState(() {
                   _query = value;
                 });
               },
-              style: const TextStyle(color: _deepRed, fontSize: 16),
+              onSubmitted: _recordSearch,
+              style: const TextStyle(color: _deepRed, fontSize: 15),
               cursorColor: _pink,
               decoration: const InputDecoration(
                 border: InputBorder.none,
@@ -502,29 +712,607 @@ class _HomePageState extends State<HomePage> {
           ),
           if (_query.isNotEmpty)
             IconButton(
-              tooltip: 'Clear',
+              tooltip: 'Clear search',
               icon: const Icon(Icons.close, color: _mutedGreen),
-              onPressed: () {
-                setState(() {
-                  _query = '';
-                  _searchController.clear();
-                });
-              },
+              onPressed: _clearSearch,
             ),
           InkWell(
-            onTap: _showSortSheet,
+            onTap: _showFilterSheet,
             customBorder: const CircleBorder(),
             child: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
+              width: 42,
+              height: 42,
+              decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: _sort == 0 ? _softGreen : _pink.withValues(alpha: 0.14),
+                color: _softGreen,
               ),
-              child: const Icon(Icons.tune, color: _deepRed),
+              child: Center(
+                child: Badge(
+                  isLabelVisible: _activeFilterCount > 0,
+                  backgroundColor: _deepRed,
+                  label: Text('$_activeFilterCount'),
+                  child: const Icon(Icons.tune_rounded, color: _deepRed),
+                ),
+              ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildSearchSuggestions() {
+    if (!_showSuggestions) return const SizedBox.shrink();
+
+    final suggestions = _suggestedProducts;
+    final showRecent = _query.trim().isEmpty && _recentSearches.isNotEmpty;
+
+    if (_query.trim().isNotEmpty && suggestions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    if (!showRecent && suggestions.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: _glass(radius: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showRecent) ...[
+            Row(
+              children: [
+                const Expanded(
+                  child: Text(
+                    'Recent Searches',
+                    style: TextStyle(
+                      color: _deepRed,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                TextButton(
+                  onPressed: _clearRecentSearches,
+                  child: const Text(
+                    'Clear all',
+                    style: TextStyle(color: _pink),
+                  ),
+                ),
+              ],
+            ),
+            ..._recentSearches.map((item) {
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.history, color: _mutedGreen),
+                title: Text(item, style: const TextStyle(color: _deepRed)),
+                trailing: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      tooltip: 'Search again',
+                      icon: const Icon(
+                        Icons.north_west,
+                        size: 17,
+                        color: _mutedGreen,
+                      ),
+                      onPressed: () => _recordSearch(item),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove search',
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 18,
+                        color: _mutedGreen,
+                      ),
+                      onPressed: () => _removeRecentSearch(item),
+                    ),
+                  ],
+                ),
+                onTap: () => _recordSearch(item),
+              );
+            }),
+          ],
+          if (suggestions.isNotEmpty) ...[
+            const Padding(
+              padding: EdgeInsets.only(bottom: 8, top: 4),
+              child: Text(
+                'Suggested Products',
+                style: TextStyle(color: _deepRed, fontWeight: FontWeight.bold),
+              ),
+            ),
+            ...suggestions.map((product) {
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.shopping_bag_outlined, color: _pink),
+                title: Text(
+                  product.name,
+                  style: const TextStyle(
+                    color: _deepRed,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                subtitle: Text(
+                  product.category,
+                  style: const TextStyle(color: _mutedGreen),
+                ),
+                trailing: const Icon(
+                  Icons.north_west,
+                  size: 17,
+                  color: _mutedGreen,
+                ),
+                onTap: () => _selectSuggestion(product),
+              );
+            }),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildActiveFilterChips() {
+    final chips = <Widget>[];
+
+    if (_categoryIndex != 0) {
+      chips.add(
+        _filterChip(_categories[_categoryIndex].label, () {
+          setState(() {
+            _categoryIndex = 0;
+          });
+        }),
+      );
+    }
+
+    if (_minPrice > 0 || _maxPrice < _maximumPrice) {
+      chips.add(
+        _filterChip('${_minPrice.round()} - ${_maxPrice.round()} EGP', () {
+          setState(() {
+            _minPrice = 0;
+            _maxPrice = _maximumPrice;
+          });
+        }),
+      );
+    }
+
+    if (_minRating > 0) {
+      chips.add(
+        _filterChip('${_minRating.toStringAsFixed(1)}+ Stars', () {
+          setState(() {
+            _minRating = 0;
+          });
+        }),
+      );
+    }
+
+    if (chips.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Wrap(spacing: 8, runSpacing: 8, children: chips),
+    );
+  }
+
+  Widget _filterChip(String label, VoidCallback onRemove) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+      decoration: BoxDecoration(
+        color: _softGreen,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _pink.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              color: _deepRed,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(width: 5),
+          InkWell(
+            onTap: onRemove,
+            child: const Icon(Icons.close, size: 15, color: _deepRed),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showFilterSheet() {
+    double tempMinPrice = _minPrice;
+    double tempMaxPrice = _maxPrice;
+    double tempRating = _minRating;
+    int tempCategory = _categoryIndex;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (context, sheetSetState) {
+            return Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.85,
+              ),
+              decoration: const BoxDecoration(
+                color: _pageBackground,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+              ),
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(22, 16, 22, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 42,
+                          height: 5,
+                          decoration: BoxDecoration(
+                            color: _mutedGreen.withValues(alpha: 0.3),
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'Filters',
+                              style: TextStyle(
+                                color: _deepRed,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () {
+                              sheetSetState(() {
+                                tempMinPrice = 0;
+                                tempMaxPrice = _maximumPrice;
+                                tempRating = 0;
+                                tempCategory = 0;
+                              });
+                            },
+                            child: const Text(
+                              'Reset',
+                              style: TextStyle(
+                                color: _pink,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        'Category',
+                        style: TextStyle(
+                          color: _deepRed,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: List.generate(_categories.length, (i) {
+                          final selected = tempCategory == i;
+
+                          return ChoiceChip(
+                            label: Text(_categories[i].label),
+                            selected: selected,
+                            onSelected: (_) {
+                              sheetSetState(() {
+                                tempCategory = i;
+                              });
+                            },
+                            selectedColor: _softGreen,
+                            backgroundColor: Colors.white,
+                            labelStyle: TextStyle(
+                              color: _deepRed,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                            side: BorderSide(
+                              color: selected
+                                  ? _pink
+                                  : _pink.withValues(alpha: 0.15),
+                            ),
+                          );
+                        }),
+                      ),
+                      const SizedBox(height: 26),
+                      const Text(
+                        'Price Range',
+                        style: TextStyle(
+                          color: _deepRed,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            '${tempMinPrice.round()} EGP',
+                            style: const TextStyle(
+                              color: _pink,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            '${tempMaxPrice.round()} EGP',
+                            style: const TextStyle(
+                              color: _pink,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      RangeSlider(
+                        values: RangeValues(tempMinPrice, tempMaxPrice),
+                        min: 0,
+                        max: _maximumPrice,
+                        divisions: 50,
+                        activeColor: _pink,
+                        inactiveColor: _softGreen,
+                        labels: RangeLabels(
+                          tempMinPrice.round().toString(),
+                          tempMaxPrice.round().toString(),
+                        ),
+                        onChanged: (values) {
+                          sheetSetState(() {
+                            tempMinPrice = values.start;
+                            tempMaxPrice = values.end;
+                          });
+                        },
+                      ),
+                      const SizedBox(height: 22),
+                      const Text(
+                        'Minimum Rating',
+                        style: TextStyle(
+                          color: _deepRed,
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        children: [0.0, 3.0, 4.0, 4.5].map((rating) {
+                          final selected = tempRating == rating;
+
+                          return ChoiceChip(
+                            label: Text(
+                              rating == 0
+                                  ? 'Any'
+                                  : '${rating.toStringAsFixed(1)}+ ★',
+                            ),
+                            selected: selected,
+                            onSelected: (_) {
+                              sheetSetState(() {
+                                tempRating = rating;
+                              });
+                            },
+                            selectedColor: _softGreen,
+                            backgroundColor: Colors.white,
+                            labelStyle: TextStyle(
+                              color: _deepRed,
+                              fontWeight: selected
+                                  ? FontWeight.bold
+                                  : FontWeight.normal,
+                            ),
+                            side: BorderSide(
+                              color: selected
+                                  ? _pink
+                                  : _pink.withValues(alpha: 0.15),
+                            ),
+                          );
+                        }).toList(),
+                      ),
+                      const SizedBox(height: 28),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: () {
+                                sheetSetState(() {
+                                  tempMinPrice = 0;
+                                  tempMaxPrice = _maximumPrice;
+                                  tempRating = 0;
+                                  tempCategory = 0;
+                                });
+                              },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: _pink,
+                                side: const BorderSide(color: _pink),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: const Text('Reset'),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            flex: 2,
+                            child: ElevatedButton(
+                              onPressed: () {
+                                setState(() {
+                                  _minPrice = tempMinPrice;
+                                  _maxPrice = tempMaxPrice;
+                                  _minRating = tempRating;
+                                  _categoryIndex = tempCategory;
+                                  _favoritesOnly = false;
+                                  _navIndex = 0;
+                                });
+
+                                Navigator.pop(sheetContext);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: _pink,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 15,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                              ),
+                              child: const Text(
+                                'Apply Filters',
+                                style: TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showSortSheet() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (sheetContext) {
+        return SafeArea(
+          top: false,
+          child: Container(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(sheetContext).size.height * 0.75,
+            ),
+            padding: const EdgeInsets.fromLTRB(22, 16, 22, 20),
+            decoration: const BoxDecoration(
+              color: _pageBackground,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 42,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: _mutedGreen.withValues(alpha: 0.3),
+                        borderRadius: BorderRadius.circular(5),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  const Text(
+                    'Sort Products',
+                    style: TextStyle(
+                      color: _deepRed,
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  ...List.generate(_sortOptions.length, (index) {
+                    final selected = _sort == index;
+
+                    return Material(
+                      color: Colors.transparent,
+                      child: ListTile(
+                        dense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                        title: Text(
+                          _sortOptions[index],
+                          style: TextStyle(
+                            color: _deepRed,
+                            fontWeight: selected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        trailing: selected
+                            ? const Icon(Icons.check_circle, color: _pink)
+                            : const Icon(
+                                Icons.circle_outlined,
+                                color: _mutedGreen,
+                              ),
+                        onTap: () {
+                          setState(() {
+                            _sort = index;
+                          });
+
+                          Navigator.pop(sheetContext);
+                        },
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSortButton() {
+    return InkWell(
+      onTap: _showSortSheet,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: _pink.withValues(alpha: 0.14)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.sort_rounded, color: _pink, size: 19),
+            const SizedBox(width: 6),
+            Text(
+              _sortOptions[_sort],
+              style: const TextStyle(
+                color: _deepRed,
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(width: 4),
+            const Icon(Icons.keyboard_arrow_down, color: _mutedGreen, size: 18),
+          ],
+        ),
       ),
     );
   }
@@ -538,18 +1326,12 @@ class _HomePageState extends State<HomePage> {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [
-            Color(0xFF267A45),
-            Color(0xFF123D28),
-            Color(0xFF0B291B),
-          ],
+          colors: [Color(0xFF267A45), Color(0xFF123D28), Color(0xFF0B291B)],
         ),
-        border: Border.all(
-          color: Colors.white.withValues(alpha: 0.2),
-        ),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF267A45).withValues(alpha: 0.25),
+            color: _pink.withValues(alpha: 0.25),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -687,10 +1469,7 @@ class _HomePageState extends State<HomePage> {
           height: height,
           child: ScrollConfiguration(
             behavior: ScrollConfiguration.of(context).copyWith(
-              dragDevices: {
-                PointerDeviceKind.touch,
-                PointerDeviceKind.mouse,
-              },
+              dragDevices: {PointerDeviceKind.touch, PointerDeviceKind.mouse},
             ),
             child: PageView.builder(
               controller: _pageController,
@@ -711,6 +1490,7 @@ class _HomePageState extends State<HomePage> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(_promos.length, (i) {
             final active = i == _bannerIndex;
+
             return AnimatedContainer(
               duration: const Duration(milliseconds: 250),
               margin: const EdgeInsets.symmetric(horizontal: 4),
@@ -795,40 +1575,27 @@ class _HomePageState extends State<HomePage> {
                   vertical: 12,
                   horizontal: 6,
                 ),
-                decoration: _glass(
-                  radius: 22,
-                  alpha: selected ? 0.35 : 0.14,
-                ).copyWith(
-                  color: selected ? _softGreen : Colors.white,
-                  border: Border.all(
-                    color: selected
-                        ? _pink.withValues(alpha: 0.45)
-                        : _pink.withValues(alpha: 0.10),
-                    width: selected ? 1.5 : 1,
-                  ),
-                ),
+                decoration: _glass(radius: 22, alpha: selected ? 0.35 : 0.14)
+                    .copyWith(
+                      color: selected ? _softGreen : Colors.white,
+                      border: Border.all(
+                        color: selected
+                            ? _pink.withValues(alpha: 0.45)
+                            : _pink.withValues(alpha: 0.10),
+                        width: selected ? 1.5 : 1,
+                      ),
+                    ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
+                    SizedBox(
                       height: 68,
                       width: double.infinity,
-                      padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(
-                        color: c.asset == null || kTransparentProductImages
-                            ? Colors.transparent
-                            : _softGreen.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(14),
-                      ),
                       child: c.asset == null
                           ? Icon(c.icon, color: _pink, size: 40)
                           : assetImage(
                               c.asset!,
-                              fallback: Icon(
-                                c.icon,
-                                color: _pink,
-                                size: 36,
-                              ),
+                              fallback: Icon(c.icon, color: _pink, size: 36),
                             ),
                     ),
                     const SizedBox(height: 8),
@@ -839,8 +1606,9 @@ class _HomePageState extends State<HomePage> {
                         style: TextStyle(
                           color: _deepRed,
                           fontSize: 13,
-                          fontWeight:
-                              selected ? FontWeight.bold : FontWeight.normal,
+                          fontWeight: selected
+                              ? FontWeight.bold
+                              : FontWeight.normal,
                         ),
                       ),
                     ),
@@ -888,7 +1656,7 @@ class _HomePageState extends State<HomePage> {
                         height: 34,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFE2F0E2),
+                          color: _softGreen,
                         ),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -968,11 +1736,11 @@ class _HomePageState extends State<HomePage> {
       width: double.infinity,
       padding: const EdgeInsets.all(28),
       decoration: _glass(radius: 24, alpha: 0.18),
-      child: const Column(
+      child: Column(
         children: [
-          Icon(Icons.search_off, color: _pink, size: 48),
-          SizedBox(height: 10),
-          Text(
+          const Icon(Icons.search_off, color: _pink, size: 48),
+          const SizedBox(height: 10),
+          const Text(
             'No products found',
             style: TextStyle(
               color: _deepRed,
@@ -980,10 +1748,19 @@ class _HomePageState extends State<HomePage> {
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 4),
-          Text(
-            'Try a different search or category.',
+          const SizedBox(height: 4),
+          const Text(
+            'Try changing your search or filters.',
             style: TextStyle(color: _mutedGreen),
+          ),
+          const SizedBox(height: 14),
+          TextButton.icon(
+            onPressed: _resetFilters,
+            icon: const Icon(Icons.refresh, color: _pink),
+            label: const Text(
+              'Clear all filters',
+              style: TextStyle(color: _pink),
+            ),
           ),
         ],
       ),
@@ -1069,12 +1846,10 @@ class _HomePageState extends State<HomePage> {
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.98),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: const Color(0xFF267A45).withValues(alpha: 0.14),
-                    ),
+                    border: Border.all(color: _pink.withValues(alpha: 0.14)),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF123D28).withValues(alpha: 0.12),
+                        color: _deepRed.withValues(alpha: 0.12),
                         blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
@@ -1128,8 +1903,9 @@ class _HomePageState extends State<HomePage> {
     final columns = screenWidth >= 1000
         ? 4
         : screenWidth >= 700
-            ? 3
-            : 2;
+        ? 3
+        : 2;
+
     final bannerHeight = screenWidth >= 700 ? 230.0 : 190.0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -1164,6 +1940,8 @@ class _HomePageState extends State<HomePage> {
                       .copyWith(scrollbars: false),
                   child: SingleChildScrollView(
                     controller: _scrollController,
+                    keyboardDismissBehavior:
+                        ScrollViewKeyboardDismissBehavior.onDrag,
                     padding: const EdgeInsets.only(bottom: 120),
                     child: Center(
                       child: ConstrainedBox(
@@ -1175,21 +1953,21 @@ class _HomePageState extends State<HomePage> {
                             children: [
                               _buildHeader(),
                               const SizedBox(height: 16),
+                              _buildDeliveryInfo(),
+                              const SizedBox(height: 16),
                               _buildSearchBar(),
+                              _buildSearchSuggestions(),
+                              _buildActiveFilterChips(),
                               const SizedBox(height: 18),
                               _buildBanner(bannerHeight),
                               const SizedBox(height: 22),
-                              _sectionTitle(
-                                'Categories',
-                                () {
-                                  setState(() {
-                                    _categoryIndex = 0;
-                                    _favoritesOnly = false;
-                                    _navIndex = 0;
-                                  });
-                                },
-                                key: _categoriesKey,
-                              ),
+                              _sectionTitle('Categories', () {
+                                setState(() {
+                                  _categoryIndex = 0;
+                                  _favoritesOnly = false;
+                                  _navIndex = 0;
+                                });
+                              }, key: _categoriesKey),
                               const SizedBox(height: 14),
                               _buildCategoryRow(),
                               const SizedBox(height: 26),
@@ -1198,6 +1976,21 @@ class _HomePageState extends State<HomePage> {
                                 _resetFilters,
                                 key: _productsKey,
                               ),
+                              const SizedBox(height: 10),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text(
+                                    '${products.length} products',
+                                    style: const TextStyle(
+                                      color: _mutedGreen,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                  _buildSortButton(),
+                                ],
+                              ),
                               const SizedBox(height: 14),
                               if (products.isEmpty)
                                 _buildEmptyState()
@@ -1205,16 +1998,15 @@ class _HomePageState extends State<HomePage> {
                                 GridView.builder(
                                   shrinkWrap: true,
                                   padding: EdgeInsets.zero,
-                                  physics:
-                                      const NeverScrollableScrollPhysics(),
+                                  physics: const NeverScrollableScrollPhysics(),
                                   itemCount: products.length,
                                   gridDelegate:
                                       SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: columns,
-                                    crossAxisSpacing: 12,
-                                    mainAxisSpacing: 12,
-                                    childAspectRatio: 0.74,
-                                  ),
+                                        crossAxisCount: columns,
+                                        crossAxisSpacing: 12,
+                                        mainAxisSpacing: 12,
+                                        childAspectRatio: 0.74,
+                                      ),
                                   itemBuilder: (context, index) {
                                     return _buildProductCard(products[index]);
                                   },

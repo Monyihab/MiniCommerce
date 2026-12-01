@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../core/state/app_state.dart';
 import '../../core/theme/app_theme.dart';
@@ -8,17 +7,9 @@ import '../../core/theme/app_colors.dart';
 class OrderConfirmationPage extends StatelessWidget {
   final OrderSummary order;
 
-  const OrderConfirmationPage({
-    super.key,
-    required this.order,
-  });
+  const OrderConfirmationPage({super.key, required this.order});
 
-  Widget _row(
-    String label,
-    String value, {
-    bool bold = false,
-    Color? color,
-  }) {
+  Widget _row(String label, String value, {bool bold = false, Color? color}) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -29,8 +20,7 @@ class OrderConfirmationPage extends StatelessWidget {
               style: TextStyle(
                 color: kTextSecondary,
                 fontSize: bold ? 16 : 14,
-                fontWeight:
-                    bold ? FontWeight.bold : FontWeight.normal,
+                fontWeight: bold ? FontWeight.bold : FontWeight.normal,
               ),
             ),
           ),
@@ -92,10 +82,7 @@ class OrderConfirmationPage extends StatelessWidget {
               const Text(
                 'Your order has been placed successfully.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 14),
               ),
               const SizedBox(height: 18),
               Center(
@@ -117,35 +104,20 @@ class OrderConfirmationPage extends StatelessWidget {
                   ),
                 ),
               ),
-              const Divider(
-                height: 32,
-                color: kSoftGreen,
-              ),
+              const Divider(height: 32, color: kSoftGreen),
               ...order.items.map(
                 (item) => _row(
                   '${item.quantity} x ${item.product.name}',
                   egp(item.total),
                 ),
               ),
-              const Divider(
-                height: 28,
-                color: kSoftGreen,
-              ),
+              const Divider(height: 28, color: kSoftGreen),
               _row('Subtotal', egp(order.subtotal)),
               if (order.discount > 0)
-                _row(
-                  'Discount',
-                  '- ${egp(order.discount)}',
-                  color: kSuccess,
-                ),
+                _row('Discount', '- ${egp(order.discount)}', color: kSuccess),
               _row('Shipping', egp(order.shipping)),
               const SizedBox(height: 6),
-              _row(
-                'Total',
-                egp(order.total),
-                bold: true,
-                color: kPrimaryGreen,
-              ),
+              _row('Total', egp(order.total), bold: true, color: kPrimaryGreen),
               const SizedBox(height: 22),
               const Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -159,9 +131,7 @@ class OrderConfirmationPage extends StatelessWidget {
                   Flexible(
                     child: Text(
                       'Estimated delivery: 3-5 working days',
-                      style: TextStyle(
-                        color: kTextSecondary,
-                      ),
+                      style: TextStyle(color: kTextSecondary),
                     ),
                   ),
                 ],
@@ -187,9 +157,7 @@ class OrderConfirmationPage extends StatelessWidget {
                   icon: const Icon(Icons.storefront),
                   label: const Text(
                     'Continue Shopping',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                    ),
+                    style: TextStyle(fontWeight: FontWeight.bold),
                   ),
                 ),
               ),

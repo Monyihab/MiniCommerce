@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../features/welcome/welcome_page.dart';
 import '../core/theme/app_colors.dart';
 import '../core/theme/app_theme.dart';
@@ -13,10 +14,7 @@ class MyShop extends StatelessWidget {
       title: 'Tondro',
       theme: ThemeData(
         scaffoldBackgroundColor: kDeepRed,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: red,
-          primary: red,
-        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: red, primary: red),
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,

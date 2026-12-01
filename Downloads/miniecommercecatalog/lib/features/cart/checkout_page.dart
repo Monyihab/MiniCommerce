@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
@@ -329,7 +330,12 @@ class _CheckoutPageState extends State<CheckoutPage> {
             ),
           _summaryRow('Shipping', egp(cart.shipping)),
           Divider(height: 20, color: kSoftGreen),
-          _summaryRow('Total', egp(cart.total), bold: true, color: kPrimaryGreen),
+          _summaryRow(
+            'Total',
+            egp(cart.total),
+            bold: true,
+            color: kPrimaryGreen,
+          ),
         ],
       ),
     );
@@ -372,10 +378,7 @@ class _CheckoutPageState extends State<CheckoutPage> {
               onPressed: _placeOrder,
               child: const Text(
                 'Place Order',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                ),
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),

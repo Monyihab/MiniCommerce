@@ -74,8 +74,9 @@ void main() {
   final current = <String, String>{};
   for (final entity in lib.listSync(recursive: true)) {
     if (entity is File && entity.path.endsWith('.dart')) {
-      final rel =
-          entity.path.replaceAll('\\', '/').replaceFirst(RegExp(r'^lib/'), '');
+      final rel = entity.path
+          .replaceAll('\\', '/')
+          .replaceFirst(RegExp(r'^lib/'), '');
       current[rel.split('/').last] = rel;
     }
   }
@@ -114,8 +115,8 @@ void main() {
     final newPath = target(name);
 
     if (name == 'main.dart' && !current.containsKey('app.dart')) {
-      final mainMatch =
-          RegExp(r'void\s+main\s*\(\s*\)\s*\{[^}]*\}\s*').firstMatch(text);
+      final mainMatch = RegExp(r'void\s+main\s*\(\s*\)\s*\{[^}]*\}\s*')
+          .firstMatch(text);
       final hasWidgetClass = RegExp(
         r'class\s+\w+\s+extends\s+State(less|ful)Widget',
       ).hasMatch(text);
@@ -123,10 +124,12 @@ void main() {
       if (mainMatch != null && hasWidgetClass) {
         final nl = text.contains('\r\n') ? '\r\n' : '\n';
         final className =
-            RegExp(r'runApp\(\s*(?:const\s+)?(\w+)\(').firstMatch(text)?.group(1) ??
-                'MyShop';
-        final appText = text.substring(0, mainMatch.start) +
-            text.substring(mainMatch.end);
+            RegExp(r'runApp\(\s*(?:const\s+)?(\w+)\(')
+                .firstMatch(text)
+                ?.group(1) ??
+            'MyShop';
+        final appText =
+            text.substring(0, mainMatch.start) + text.substring(mainMatch.end);
 
         pending['app/app.dart'] = fix(appText, 'app').trimRight() + nl;
         pending['main.dart'] = [
