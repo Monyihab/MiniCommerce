@@ -11,23 +11,27 @@ import '../product/details_page.dart';
 import '../cart/checkout_page.dart';
 import '../profile/profile_page.dart';
 import '../../core/widgets/glass_scrollbar.dart';
-import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_snackbar.dart';
 import '../../core/widgets/glass_sheet.dart';
 
-const Color _pink = Color(0xFF10B981);
-const Color _deepRed = Color(0xFF064E3B);
+const Color _pink = Color(0xFF267A45);
+const Color _deepRed = Color(0xFF123D28);
+const Color _pageBackground = Color(0xFFF4F8F2);
+const Color _softGreen = Color(0xFFE2F0E2);
+const Color _mutedGreen = Color(0xFF718078);
 
 BoxDecoration _glass({double radius = 24, double alpha = 0.16}) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
-    color: Colors.white.withValues(alpha: alpha),
-    border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+    color: Colors.white.withValues(alpha: 0.94),
+    border: Border.all(
+      color: const Color(0xFF267A45).withValues(alpha: 0.12),
+    ),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withValues(alpha: 0.12),
-        blurRadius: 16,
-        offset: const Offset(0, 6),
+        color: const Color(0xFF123D28).withValues(alpha: 0.07),
+        blurRadius: 18,
+        offset: const Offset(0, 7),
       ),
     ],
   );
@@ -43,9 +47,9 @@ class _Category {
 
 const List<_Category> _categories = [
   _Category('All', Icons.apps_rounded),
-  _Category('Electronics', Icons.devices, 'assets/Headphones.png'),
-  _Category('Clothing', Icons.checkroom, 'assets/CasualShirt.png'),
-  _Category('Accessories', Icons.backpack, 'assets/TravelBackpack.png'),
+  _Category('Electronics', Icons.devices, 'assets/Electronics.png'),
+  _Category('Clothing', Icons.checkroom, 'assets/Fashion.png'),
+  _Category('Accessories', Icons.backpack, 'assets/Accessories.png'),
 ];
 
 class _Promo {
@@ -307,13 +311,13 @@ class _HomePageState extends State<HomePage> {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
             color: selected
-                ? const Color(0xFFD1FAE5)
-                : const Color(0xFF047857).withValues(alpha: 0.08),
+                ? const Color(0xFFE2F0E2)
+                : const Color(0xFF267A45).withValues(alpha: 0.08),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: selected
-                  ? const Color(0xFF047857)
-                  : const Color(0xFF047857).withValues(alpha: 0.2),
+                  ? const Color(0xFF267A45)
+                  : const Color(0xFF267A45).withValues(alpha: 0.2),
               width: selected ? 1.5 : 1,
             ),
           ),
@@ -323,7 +327,7 @@ class _HomePageState extends State<HomePage> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: const Color(0xFF064E3B),
+                    color: _deepRed,
                     fontSize: 16,
                     fontWeight:
                         selected ? FontWeight.bold : FontWeight.w500,
@@ -333,7 +337,7 @@ class _HomePageState extends State<HomePage> {
               if (selected)
                 const Icon(
                   Icons.check_circle,
-                  color: Color(0xFF047857),
+                  color: _pink,
                   size: 22,
                 ),
             ],
@@ -374,8 +378,10 @@ class _HomePageState extends State<HomePage> {
           height: 50,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.22),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+            color: Colors.white,
+            border: Border.all(
+              color: const Color(0xFF267A45).withValues(alpha: 0.12),
+            ),
           ),
           child: Center(
             child: Badge(
@@ -383,7 +389,7 @@ class _HomePageState extends State<HomePage> {
               backgroundColor: _deepRed,
               textColor: Colors.white,
               label: Text('$badge'),
-              child: Icon(icon, color: Colors.white, size: 26),
+              child: Icon(icon, color: _pink, size: 25),
             ),
           ),
         ),
@@ -404,15 +410,17 @@ class _HomePageState extends State<HomePage> {
             padding: const EdgeInsets.all(3),
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.5)),
+              border: Border.all(
+                color: _pink.withValues(alpha: 0.22),
+              ),
             ),
             child: CircleAvatar(
               radius: 24,
-              backgroundColor: Colors.white,
+              backgroundColor: _softGreen,
               child: Text(
                 initial,
                 style: const TextStyle(
-                  color: _pink,
+                  color: _deepRed,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
@@ -427,7 +435,7 @@ class _HomePageState extends State<HomePage> {
             children: [
               Text(
                 _greeting,
-                style: const TextStyle(color: Colors.white70, fontSize: 15),
+                style: const TextStyle(color: _mutedGreen, fontSize: 14),
               ),
               const SizedBox(height: 2),
               Text(
@@ -435,7 +443,7 @@ class _HomePageState extends State<HomePage> {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  color: Colors.white,
+                  color: _deepRed,
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
                 ),
@@ -471,7 +479,7 @@ class _HomePageState extends State<HomePage> {
       decoration: _glass(radius: 32, alpha: 0.18),
       child: Row(
         children: [
-          const Icon(Icons.search, color: Colors.white70),
+          const Icon(Icons.search, color: _pink),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -481,21 +489,21 @@ class _HomePageState extends State<HomePage> {
                   _query = value;
                 });
               },
-              style: const TextStyle(color: Colors.white, fontSize: 16),
-              cursorColor: Colors.white,
+              style: const TextStyle(color: _deepRed, fontSize: 16),
+              cursorColor: _pink,
               decoration: const InputDecoration(
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 hintText: 'Search products...',
-                hintStyle: TextStyle(color: Colors.white70),
+                hintStyle: TextStyle(color: _mutedGreen),
               ),
             ),
           ),
           if (_query.isNotEmpty)
             IconButton(
               tooltip: 'Clear',
-              icon: const Icon(Icons.close, color: Colors.white70),
+              icon: const Icon(Icons.close, color: _mutedGreen),
               onPressed: () {
                 setState(() {
                   _query = '';
@@ -511,9 +519,9 @@ class _HomePageState extends State<HomePage> {
               height: 44,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: _sort == 0 ? 0.2 : 0.5),
+                color: _sort == 0 ? _softGreen : _pink.withValues(alpha: 0.14),
               ),
-              child: const Icon(Icons.tune, color: Colors.white),
+              child: const Icon(Icons.tune, color: _deepRed),
             ),
           ),
         ],
@@ -531,9 +539,9 @@ class _HomePageState extends State<HomePage> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF047857),
-            Color(0xFF064E3B),
-            Color(0xFF022C22),
+            Color(0xFF267A45),
+            Color(0xFF123D28),
+            Color(0xFF0B291B),
           ],
         ),
         border: Border.all(
@@ -541,7 +549,7 @@ class _HomePageState extends State<HomePage> {
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF047857).withValues(alpha: 0.25),
+            color: const Color(0xFF267A45).withValues(alpha: 0.25),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -561,7 +569,7 @@ class _HomePageState extends State<HomePage> {
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981),
+                    color: const Color(0xFF4A9A65),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Row(
@@ -604,7 +612,7 @@ class _HomePageState extends State<HomePage> {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFFD1FAE5),
+                    color: Color(0xFFE2F0E2),
                     fontSize: 14,
                   ),
                 ),
@@ -627,14 +635,14 @@ class _HomePageState extends State<HomePage> {
                         Text(
                           'Shop Now',
                           style: TextStyle(
-                            color: Color(0xFF047857),
+                            color: Color(0xFF267A45),
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         SizedBox(width: 4),
                         Icon(
                           Icons.arrow_forward,
-                          color: Color(0xFF047857),
+                          color: Color(0xFF267A45),
                           size: 17,
                         ),
                       ],
@@ -648,14 +656,22 @@ class _HomePageState extends State<HomePage> {
           Expanded(
             flex: 4,
             child: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Colors.white.withValues(alpha: 0.96),
                 borderRadius: BorderRadius.circular(22),
               ),
-              child: productImage(
-                promo.product,
-                iconSize: 50,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(17),
+                child: Image.asset(
+                  'assets/HomeBanner.png',
+                  fit: BoxFit.cover,
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (context, error, stackTrace) {
+                    return productImage(promo.product, iconSize: 50);
+                  },
+                ),
               ),
             ),
           ),
@@ -701,7 +717,7 @@ class _HomePageState extends State<HomePage> {
               width: active ? 20 : 8,
               height: 8,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: active ? 1 : 0.45),
+                color: _pink.withValues(alpha: active ? 1 : 0.28),
                 borderRadius: BorderRadius.circular(4),
               ),
             );
@@ -730,7 +746,7 @@ class _HomePageState extends State<HomePage> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              color: Colors.white,
+              color: _deepRed,
               fontSize: 22,
               fontWeight: FontWeight.bold,
             ),
@@ -743,8 +759,8 @@ class _HomePageState extends State<HomePage> {
             padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
             child: Row(
               children: [
-                Text('See all', style: TextStyle(color: Colors.white)),
-                Icon(Icons.chevron_right, color: Colors.white, size: 20),
+                Text('See all', style: TextStyle(color: _pink)),
+                Icon(Icons.chevron_right, color: _pink, size: 20),
               ],
             ),
           ),
@@ -775,13 +791,19 @@ class _HomePageState extends State<HomePage> {
               },
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12,
+                  horizontal: 6,
+                ),
                 decoration: _glass(
                   radius: 22,
                   alpha: selected ? 0.35 : 0.14,
                 ).copyWith(
+                  color: selected ? _softGreen : Colors.white,
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: selected ? 0.9 : 0.25),
+                    color: selected
+                        ? _pink.withValues(alpha: 0.45)
+                        : _pink.withValues(alpha: 0.10),
                     width: selected ? 1.5 : 1,
                   ),
                 ),
@@ -789,22 +811,22 @@ class _HomePageState extends State<HomePage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      height: 56,
+                      height: 68,
                       width: double.infinity,
                       padding: const EdgeInsets.all(4),
                       decoration: BoxDecoration(
                         color: c.asset == null || kTransparentProductImages
                             ? Colors.transparent
-                            : Colors.white,
+                            : _softGreen.withValues(alpha: 0.35),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: c.asset == null
-                          ? Icon(c.icon, color: Colors.white, size: 40)
+                          ? Icon(c.icon, color: _pink, size: 40)
                           : assetImage(
                               c.asset!,
                               fallback: Icon(
                                 c.icon,
-                                color: Colors.white,
+                                color: _pink,
                                 size: 36,
                               ),
                             ),
@@ -815,7 +837,7 @@ class _HomePageState extends State<HomePage> {
                       child: Text(
                         c.label,
                         style: TextStyle(
-                          color: Colors.white,
+                          color: _deepRed,
                           fontSize: 13,
                           fontWeight:
                               selected ? FontWeight.bold : FontWeight.normal,
@@ -866,7 +888,7 @@ class _HomePageState extends State<HomePage> {
                         height: 34,
                         decoration: const BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Color(0xFFD1FAE5),
+                          color: Color(0xFFE2F0E2),
                         ),
                         child: Icon(
                           isFav ? Icons.favorite : Icons.favorite_border,
@@ -885,7 +907,7 @@ class _HomePageState extends State<HomePage> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: Colors.white,
+                color: _deepRed,
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
               ),
@@ -897,7 +919,7 @@ class _HomePageState extends State<HomePage> {
                 const SizedBox(width: 4),
                 Text(
                   '${rating[0]} (${rating[1]})',
-                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                  style: const TextStyle(color: _mutedGreen, fontSize: 12),
                 ),
               ],
             ),
@@ -910,7 +932,7 @@ class _HomePageState extends State<HomePage> {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: Colors.white,
+                      color: _deepRed,
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
@@ -924,11 +946,11 @@ class _HomePageState extends State<HomePage> {
                     height: 38,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white,
+                      color: _pink,
                     ),
                     child: const Icon(
                       Icons.shopping_cart_outlined,
-                      color: _pink,
+                      color: Colors.white,
                       size: 20,
                     ),
                   ),
@@ -948,12 +970,12 @@ class _HomePageState extends State<HomePage> {
       decoration: _glass(radius: 24, alpha: 0.18),
       child: const Column(
         children: [
-          Icon(Icons.search_off, color: Colors.white, size: 48),
+          Icon(Icons.search_off, color: _pink, size: 48),
           SizedBox(height: 10),
           Text(
             'No products found',
             style: TextStyle(
-              color: Colors.white,
+              color: _deepRed,
               fontSize: 18,
               fontWeight: FontWeight.bold,
             ),
@@ -961,7 +983,7 @@ class _HomePageState extends State<HomePage> {
           SizedBox(height: 4),
           Text(
             'Try a different search or category.',
-            style: TextStyle(color: Colors.white70),
+            style: TextStyle(color: _mutedGreen),
           ),
         ],
       ),
@@ -991,22 +1013,18 @@ class _HomePageState extends State<HomePage> {
                 width: 46,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: selected
-                      ? const Color(0xFFD1FAE5)
-                      : Colors.transparent,
+                  color: selected ? _softGreen : Colors.transparent,
                   borderRadius: BorderRadius.circular(18),
                 ),
                 child: Center(
                   child: Badge(
                     isLabelVisible: badge > 0,
-                    backgroundColor: Colors.white,
-                    textColor: const Color(0xFF047857),
+                    backgroundColor: _pink,
+                    textColor: Colors.white,
                     label: Text('$badge'),
                     child: Icon(
                       selected ? activeIcon : icon,
-                      color: selected
-                          ? const Color(0xFF047857)
-                          : Colors.white,
+                      color: selected ? _pink : _mutedGreen,
                       size: 24,
                     ),
                   ),
@@ -1018,7 +1036,7 @@ class _HomePageState extends State<HomePage> {
                 child: Text(
                   label,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: _deepRed,
                     fontSize: 11,
                     fontWeight: selected ? FontWeight.bold : FontWeight.normal,
                   ),
@@ -1049,15 +1067,15 @@ class _HomePageState extends State<HomePage> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF064E3B).withValues(alpha: 0.96),
+                    color: Colors.white.withValues(alpha: 0.98),
                     borderRadius: BorderRadius.circular(30),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
+                      color: const Color(0xFF267A45).withValues(alpha: 0.14),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 16,
+                        color: const Color(0xFF123D28).withValues(alpha: 0.12),
+                        blurRadius: 18,
                         offset: const Offset(0, 6),
                       ),
                     ],
@@ -1115,23 +1133,35 @@ class _HomePageState extends State<HomePage> {
     final bannerHeight = screenWidth >= 700 ? 230.0 : 190.0;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         extendBody: true,
-        backgroundColor: _deepRed,
+        backgroundColor: _pageBackground,
         bottomNavigationBar: _buildNavBar(),
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const GradientBackground(),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFFF7FAF5),
+                    Color(0xFFEDF5EC),
+                    Color(0xFFF4F8F2),
+                  ],
+                ),
+              ),
+            ),
             SafeArea(
               bottom: false,
               child: GlassScrollbar(
                 controller: _scrollController,
                 inset: EdgeInsets.fromLTRB(0, 8, 4, 96 + deviceBottom),
                 child: ScrollConfiguration(
-                  behavior:
-                      ScrollConfiguration.of(context).copyWith(scrollbars: false),
+                  behavior: ScrollConfiguration.of(context)
+                      .copyWith(scrollbars: false),
                   child: SingleChildScrollView(
                     controller: _scrollController,
                     padding: const EdgeInsets.only(bottom: 120),
