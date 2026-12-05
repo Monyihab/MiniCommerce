@@ -1,11 +1,12 @@
+
 {
-    "name": "Tondro",
-    "short_name": "Tondro",
+    "name": "MiniMart",
+    "short_name": "MiniMart",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#064E3B",
     "theme_color": "#047857",
-    "description": "Tondro - Your Shopping Destination.",
+    "description": "MiniMart - Your Shopping Destination.",
     "orientation": "portrait",
     "prefer_related_applications": false,
     "icons": [

@@ -108,23 +108,24 @@ flutter:
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
 
+
 flutter_launcher_icons:
-  image_path: "assets/MiniMart_Icon.png"
+  image_path: "assets/MiniMartApplication.png"
   android: true
   ios: true
   remove_alpha_ios: true
 
   web:
     generate: true
-    image_path: "assets/MiniMart_Icon.png"
+    image_path: "assets/MiniMartApplication.png"
     background_color: "#064E3B"
     theme_color: "#047857"
 
   windows:
     generate: true
-    image_path: "assets/MiniMart_Icon.png"
+    image_path: "assets/MiniMartApplication.png"
     icon_size: 256
 
   macos:
     generate: true
-    image_path: "assets/MiniMart_Icon.png"
+    image_path: "assets/MiniMartApplication.png"
