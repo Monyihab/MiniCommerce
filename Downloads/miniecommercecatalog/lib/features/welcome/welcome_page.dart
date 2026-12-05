@@ -27,7 +27,7 @@ class WelcomePage extends StatelessWidget {
 
           // Light overlay for readability
           Container(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: Colors.white.withValues(alpha: 0.04),
           ),
 
           SafeArea(
