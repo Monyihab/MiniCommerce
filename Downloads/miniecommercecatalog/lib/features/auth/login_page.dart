@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
@@ -102,6 +101,7 @@ class _LoginPageState extends State<LoginPage> {
               );
             },
           ),
+
           Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -114,6 +114,7 @@ class _LoginPageState extends State<LoginPage> {
               ),
             ),
           ),
+
           Padding(
             padding: const EdgeInsets.all(30),
             child: Column(
@@ -125,7 +126,9 @@ class _LoginPageState extends State<LoginPage> {
                   color: Color(0xFFB8E6A3),
                   size: 42,
                 ),
+
                 const SizedBox(height: 22),
+
                 const Text(
                   'A little closer\nto happiness.',
                   style: TextStyle(
@@ -135,7 +138,9 @@ class _LoginPageState extends State<LoginPage> {
                     fontWeight: FontWeight.bold,
                   ),
                 ),
+
                 const SizedBox(height: 14),
+
                 Text(
                   'Discover something special every day.',
                   style: TextStyle(
@@ -176,7 +181,9 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 22),
+
               const Text(
                 'MiniMart',
                 textAlign: TextAlign.center,
@@ -186,7 +193,9 @@ class _LoginPageState extends State<LoginPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 12),
+
               const Text(
                 'Welcome back!',
                 textAlign: TextAlign.center,
@@ -196,13 +205,20 @@ class _LoginPageState extends State<LoginPage> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
+
               const SizedBox(height: 8),
+
               const Text(
                 'Sign in to continue shopping.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: kTextSecondary, fontSize: 15),
+                style: TextStyle(
+                  color: kTextSecondary,
+                  fontSize: 15,
+                ),
               ),
+
               const SizedBox(height: 30),
+
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -214,7 +230,9 @@ class _LoginPageState extends State<LoginPage> {
                   prefix: const Icon(Icons.email_outlined),
                 ),
               ),
+
               const SizedBox(height: 18),
+
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -242,7 +260,9 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 26),
+
               SizedBox(
                 height: 54,
                 child: ElevatedButton(
@@ -257,15 +277,23 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: _login,
                   child: const Text(
                     'Login',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
               ),
+
               const SizedBox(height: 24),
+
               const Text(
                 'Enjoy a fresh shopping experience!',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: kTextSecondary, fontSize: 13),
+                style: TextStyle(
+                  color: kTextSecondary,
+                  fontSize: 13,
+                ),
               ),
             ],
           ),
@@ -274,9 +302,14 @@ class _LoginPageState extends State<LoginPage> {
     );
 
     return Container(
-      color: const Color(0xFFF4F8F2),
-      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 38),
-      child: isWide ? SingleChildScrollView(child: formContent) : formContent,
+      color: Colors.white.withValues(alpha: 0.82),
+      padding: const EdgeInsets.symmetric(
+        horizontal: 30,
+        vertical: 38,
+      ),
+      child: isWide
+          ? SingleChildScrollView(child: formContent)
+          : formContent,
     );
   }
 
@@ -286,48 +319,74 @@ class _LoginPageState extends State<LoginPage> {
       title: 'Login',
       backTooltip: 'Back to Welcome',
       maxWidth: 1240,
-      body: GlassScrollView(
-        centered: true,
-        maxWidth: 1240,
-        padding: const EdgeInsets.all(20),
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isWide = constraints.maxWidth >= 800;
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Leafy background
+          Image.asset(
+            'assets/LeafyBackground.png',
+            fit: BoxFit.cover,
+          ),
 
-            if (isWide) {
-              final panelHeight = (MediaQuery.sizeOf(context).height - 150)
-                  .clamp(400.0, 850.0)
-                  .toDouble();
+          // Soft overlay
+          Container(
+            color: Colors.white.withValues(alpha: 0.12),
+          ),
 
-              return SizedBox(
-                height: panelHeight,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(28),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 5, child: _buildForestPanel(true)),
-                      Expanded(flex: 5, child: _buildLoginForm(true)),
-                    ],
-                  ),
-                ),
-              );
-            }
+          GlassScrollView(
+            centered: true,
+            maxWidth: 1240,
+            padding: const EdgeInsets.all(20),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isWide = constraints.maxWidth >= 800;
 
-            return Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildForestPanel(false),
-                ClipRRect(
-                  borderRadius: const BorderRadius.vertical(
-                    bottom: Radius.circular(28),
-                  ),
-                  child: _buildLoginForm(false),
-                ),
-              ],
-            );
-          },
-        ),
+                if (isWide) {
+                  final panelHeight =
+                      (MediaQuery.sizeOf(context).height - 150)
+                          .clamp(400.0, 850.0)
+                          .toDouble();
+
+                  return SizedBox(
+                    height: panelHeight,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Row(
+                        crossAxisAlignment:
+                            CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            flex: 5,
+                            child: _buildForestPanel(true),
+                          ),
+                          Expanded(
+                            flex: 5,
+                            child: _buildLoginForm(true),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _buildForestPanel(false),
+
+                    ClipRRect(
+                      borderRadius:
+                          const BorderRadius.vertical(
+                        bottom: Radius.circular(28),
+                      ),
+                      child: _buildLoginForm(false),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

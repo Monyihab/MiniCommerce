@@ -443,9 +443,22 @@ class _ProfilePageState extends State<ProfilePage> {
           icon: const Icon(Icons.logout, color: kError),
         ),
       ],
-      body: GlassScrollView(
-        maxWidth: 600,
-        child: Column(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/LeafyBackground.png',
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) {
+              return const GradientBackground();
+            },
+          ),
+          Container(
+            color: Colors.white.withValues(alpha: 0.48),
+          ),
+          GlassScrollView(
+            maxWidth: 600,
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Container(
@@ -595,7 +608,9 @@ class _ProfilePageState extends State<ProfilePage> {
               ),
             ),
           ],
-        ),
+            ),
+          ),
+        ],
       ),
     );
   }

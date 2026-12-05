@@ -1917,19 +1917,36 @@ class _HomePageState extends State<HomePage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    Color(0xFFF7FAF5),
-                    Color(0xFFEDF5EC),
-                    Color(0xFFF4F8F2),
-                  ],
-                ),
-              ),
+      
+Stack(
+  fit: StackFit.expand,
+  children: [
+    Image.asset(
+      'assets/LeafyBackground.png',
+      fit: BoxFit.cover,
+      errorBuilder: (context, error, stackTrace) {
+        return const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xFFF7FAF5),
+                Color(0xFFEDF5EC),
+                Color(0xFFF4F8F2),
+              ],
             ),
+          ),
+        );
+      },
+    ),
+
+    Container(
+      color: Colors.white.withValues(alpha: 0.48),
+    ),
+  ],
+),
+
             SafeArea(
               bottom: false,
               child: GlassScrollbar(
