@@ -330,7 +330,7 @@ class _LoginPageState extends State<LoginPage> {
 
           // Soft overlay
           Container(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: Colors.white.withValues(alpha: 0.04),
           ),
 
           GlassScrollView(
