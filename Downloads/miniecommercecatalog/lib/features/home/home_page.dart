@@ -1942,7 +1942,7 @@ Stack(
     ),
 
     Container(
-      color: Colors.white.withValues(alpha: 0.48),
+      color: Colors.white.withValues(alpha: 0.18),
     ),
   ],
 ),
