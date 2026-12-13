@@ -11,7 +11,7 @@ class MyShop extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Tondro',
+      title: 'MiniMart - E commerce catalog',
       theme: ThemeData(
         scaffoldBackgroundColor: kDeepRed,
         colorScheme: ColorScheme.fromSeed(seedColor: red, primary: red),

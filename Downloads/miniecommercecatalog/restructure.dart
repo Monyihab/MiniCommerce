@@ -84,7 +84,7 @@ void main() {
   final backupDir = Directory('../lib_backup_before_restructure');
   if (!backupDir.existsSync()) {
     backup(lib, backupDir);
-    print('Backup saved to: ${backupDir.path}');
+    stdout.writeln('Backup saved to: ${backupDir.path}');
   }
 
   String target(String name) {
@@ -166,12 +166,12 @@ void main() {
   });
 
   if (moves.isEmpty) {
-    print('Nothing to move. Everything is already in place.');
+    stdout.writeln('Nothing to move. Everything is already in place.');
   } else {
     moves.sort();
-    print('Done. ${moves.length} changes:');
+    stdout.writeln('Done. ${moves.length} changes:');
     for (final m in moves) {
-      print('  $m');
+      stdout.writeln('  $m');
     }
   }
 }

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "707116078581",
+    "project_id": "minimart-99708",
+    "storage_bucket": "minimart-99708.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:707116078581:android:bd4368661e999320e17cbc",
+        "android_client_info": {
+          "package_name": "com.example.miniecommercecatalog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyABabWDYHmd6unB5rwbk8EkXjlu44T9oLM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
