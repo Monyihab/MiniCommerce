@@ -6,7 +6,6 @@ import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/app_snackbar.dart';
-import '../home/home_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -40,7 +39,6 @@ class _RegisterPageState extends State<RegisterPage> {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your name';
     }
-
     return null;
   }
 
@@ -112,27 +110,21 @@ class _RegisterPageState extends State<RegisterPage> {
 
       await user.updateDisplayName(_nameController.text.trim());
 
+      await user.sendEmailVerification();
+
+      await FirebaseAuth.instance.signOut();
+      UserSession.signOut();
+
       if (!mounted) return;
-
-      final email = user.email ?? _emailController.text.trim();
-
-      UserSession.signIn(email);
 
       showAppSnack(
         context,
-        'Your MiniMart account was created successfully!',
-        icon: Icons.check_circle_rounded,
-        duration: const Duration(seconds: 4),
+        'Verification email sent to ${_emailController.text.trim()}. Check your inbox and verify your email before logging in.',
+        icon: Icons.mark_email_read_rounded,
+        duration: const Duration(seconds: 6),
       );
 
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(
-          settings: const RouteSettings(name: '/home'),
-          builder: (context) => const HomePage(),
-        ),
-        (route) => false,
-      );
+      Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -157,6 +149,10 @@ class _RegisterPageState extends State<RegisterPage> {
 
         case 'network-request-failed':
           message = 'Check your internet connection.';
+          break;
+
+        case 'too-many-requests':
+          message = 'Too many attempts. Please try again later.';
           break;
 
         default:
@@ -211,9 +207,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 20),
-
               const Text(
                 'Create Account',
                 textAlign: TextAlign.center,
@@ -223,9 +217,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
-
               const SizedBox(height: 10),
-
               const Text(
                 'Join MiniMart and discover something special.',
                 textAlign: TextAlign.center,
@@ -234,9 +226,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   fontSize: 14,
                 ),
               ),
-
               const SizedBox(height: 28),
-
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
@@ -248,9 +238,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefix: const Icon(Icons.person_outline),
                 ),
               ),
-
               const SizedBox(height: 18),
-
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -262,9 +250,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefix: const Icon(Icons.email_outlined),
                 ),
               ),
-
               const SizedBox(height: 18),
-
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -288,9 +274,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 18),
-
               TextFormField(
                 controller: _confirmPasswordController,
                 obscureText: _obscureConfirmPassword,
@@ -316,9 +300,7 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
-
               const SizedBox(height: 28),
-
               SizedBox(
                 height: 54,
                 child: ElevatedButton(
@@ -351,9 +333,7 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                 ),
               ),
-
               const SizedBox(height: 18),
-
               TextButton(
                 onPressed: _isLoading
                     ? null
@@ -386,11 +366,9 @@ class _RegisterPageState extends State<RegisterPage> {
             'assets/LeafyBackground.png',
             fit: BoxFit.cover,
           ),
-
           Container(
             color: Colors.white.withValues(alpha: 0.04),
           ),
-
           GlassScrollView(
             centered: true,
             maxWidth: 900,

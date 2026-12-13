@@ -1,3 +1,4 @@
+
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -92,18 +93,65 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final credential = await FirebaseAuth.instance
-          .signInWithEmailAndPassword(
+      final credential =
+          await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
 
+      final user = credential.user;
+
+      if (user == null) {
+        throw FirebaseAuthException(
+          code: 'user-not-found',
+          message: 'Unable to retrieve your account.',
+        );
+      }
+
+      await user.reload();
+
+      final refreshedUser = FirebaseAuth.instance.currentUser;
+
+      if (refreshedUser == null) {
+        throw FirebaseAuthException(
+          code: 'user-not-found',
+          message: 'Unable to retrieve your account.',
+        );
+      }
+
+      if (!refreshedUser.emailVerified) {
+        String message;
+
+        try {
+          await refreshedUser.sendEmailVerification();
+
+          message =
+              'Your email is not verified yet. A new verification link has been sent. Please check your inbox and spam folder.';
+        } catch (e) {
+          message =
+              'Your email is not verified. Please try again later to receive a verification link.';
+        } finally {
+          await FirebaseAuth.instance.signOut();
+          UserSession.signOut();
+        }
+
+        if (!mounted) return;
+
+        showAppSnack(
+          context,
+          message,
+          icon: Icons.mark_email_unread_rounded,
+          duration: const Duration(seconds: 6),
+        );
+
+        return;
+      }
+
       if (!mounted) return;
 
-      final email =
-          credential.user?.email ?? _emailController.text.trim();
-
-      _openHome(email);
+      _openHome(
+        refreshedUser.email ?? _emailController.text.trim(),
+      );
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
