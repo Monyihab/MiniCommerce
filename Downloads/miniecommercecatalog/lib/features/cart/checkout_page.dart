@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/services/firestore_service.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/product_image.dart';
 import 'order_confirmation_page.dart';
@@ -17,6 +18,7 @@ class CheckoutPage extends StatefulWidget {
 class _CheckoutPageState extends State<CheckoutPage> {
   final _codeController = TextEditingController();
   String? _codeError;
+  bool _placing = false;
 
   @override
   void dispose() {
@@ -48,8 +50,8 @@ class _CheckoutPageState extends State<CheckoutPage> {
     }
   }
 
-  void _placeOrder() {
-    if (cart.isEmpty) {
+  Future<void> _placeOrder() async {
+    if (cart.isEmpty || _placing) {
       return;
     }
 
@@ -68,6 +70,28 @@ class _CheckoutPageState extends State<CheckoutPage> {
       total: cart.total,
       code: cart.appliedCode,
     );
+
+    setState(() => _placing = true);
+
+    try {
+      // Saves the order in Firestore and empties the saved cart (one batch).
+      await FirestoreService.saveOrder(
+        order,
+        shippingAddress: UserSession.address.isEmpty ? null : UserSession.address,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _placing = false);
+      showAppSnack(
+        context,
+        'Could not place your order. Check your connection and try again.',
+        icon: Icons.error_outline,
+        duration: const Duration(seconds: 5),
+      );
+      return;
+    }
+
+    if (!mounted) return;
 
     orderHistory.insert(0, order);
 
@@ -375,11 +399,17 @@ class _CheckoutPageState extends State<CheckoutPage> {
               style: whiteButtonStyle(
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              onPressed: _placeOrder,
-              child: const Text(
-                'Place Order',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              onPressed: _placing ? null : _placeOrder,
+              child: _placing
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5),
+                    )
+                  : const Text(
+                      'Place Order',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
             ),
           ),
         ],

@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/models/product.dart';
 import '../../core/data/product_data.dart';
+import '../../core/services/firestore_service.dart';
 import '../../core/state/app_state.dart';
 import '../../core/widgets/product_image.dart';
 import '../product/details_page.dart';
@@ -44,12 +45,19 @@ class _Category {
   const _Category(this.label, this.icon, [this.asset]);
 }
 
-const List<_Category> _categories = [
-  _Category('All', Icons.apps_rounded),
-  _Category('Electronics', Icons.devices, 'assets/Electronics.png'),
-  _Category('Clothing', Icons.checkroom, 'assets/Fashion.png'),
-  _Category('Accessories', Icons.backpack, 'assets/Accessories.png'),
-];
+// Maps the icon name stored in Firestore (categories.icon) to a Flutter icon.
+IconData _iconForCategory(String name) {
+  switch (name) {
+    case 'devices':
+      return Icons.devices;
+    case 'checkroom':
+      return Icons.checkroom;
+    case 'backpack':
+      return Icons.backpack;
+    default:
+      return Icons.category_outlined;
+  }
+}
 
 class _Promo {
   final String badge;
@@ -67,15 +75,6 @@ const List<_Promo> _promos = [
   _Promo('BEST SELLER', '30% OFF', 'On Travel Backpacks', travelBackpack),
 ];
 
-const Map<String, List<String>> _ratings = {
-  'Wireless Headphones': ['4.8', '1.2k'],
-  'Smart Watch': ['4.7', '856'],
-  'Casual T-Shirt': ['4.5', '640'],
-  'Running Shoes': ['4.6', '932'],
-  'Coffee Mug': ['4.4', '310'],
-  'Travel Backpack': ['4.7', '578'],
-};
-
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -90,7 +89,8 @@ class _HomePageState extends State<HomePage> {
   final FocusNode _searchFocusNode = FocusNode();
   final GlobalKey _categoriesKey = GlobalKey();
   final GlobalKey _productsKey = GlobalKey();
-  final Set<String> _favorites = {};
+  final Set<String> _favorites = {}; // product ids, saved in Firestore
+  StreamSubscription<Set<String>>? _favoritesSub;
 
   Timer? _timer;
 
@@ -122,6 +122,14 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
 
+    // Firestore: products, categories, favorites, profile, cart and orders.
+    catalog.addListener(_onCatalogChanged);
+    catalog.start();
+    _listenToFavorites();
+    UserSession.loadFromFirestore().then((_) {
+      if (mounted) setState(() {});
+    });
+
     _searchFocusNode.addListener(() {
       if (mounted) {
         setState(() {
@@ -145,6 +153,8 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
+    catalog.removeListener(_onCatalogChanged);
+    _favoritesSub?.cancel();
     _timer?.cancel();
     _scrollController.dispose();
     _pageController.dispose();
@@ -170,23 +180,60 @@ class _HomePageState extends State<HomePage> {
     return 'Featured Products';
   }
 
-  double _productRating(Product product) {
-    return double.tryParse(_ratingFor(product.name)[0]) ?? 4.5;
+  void _onCatalogChanged() {
+    if (!mounted) return;
+    setState(() {
+      // Keep the selected category valid if the list of categories changed.
+      if (_categoryIndex >= _categories.length) _categoryIndex = 0;
+    });
   }
 
-  List<String> _ratingFor(String name) {
-    return _ratings[name] ?? const ['4.5', '100'];
+  void _listenToFavorites() {
+    try {
+      _favoritesSub = FirestoreService.favoriteIds().listen(
+        (ids) {
+          if (!mounted) return;
+          setState(() {
+            _favorites
+              ..clear()
+              ..addAll(ids);
+          });
+        },
+        onError: (Object error) => debugPrint('Favorites listener failed: $error'),
+      );
+    } catch (e) {
+      debugPrint('Favorites not available: $e');
+    }
   }
 
-  List<Product> get _allProducts {
-    return List<Product>.generate(productCount, productAt);
+  // Categories come from Firestore (with a built-in fallback).
+  List<_Category> get _categories => [
+        const _Category('All', Icons.apps_rounded),
+        ...catalog.categories.map(
+          (c) => _Category(
+            c.name,
+            _iconForCategory(c.icon),
+            c.imagePath.isEmpty ? null : c.imagePath,
+          ),
+        ),
+      ];
+
+  double _productRating(Product product) => product.rating;
+
+  List<String> _ratingFor(Product product) {
+    final count = product.ratingCount;
+    final shortCount =
+        count >= 1000 ? '${(count / 1000).toStringAsFixed(1)}k' : '$count';
+    return [product.rating.toStringAsFixed(1), shortCount];
   }
+
+  List<Product> get _allProducts => catalog.products;
 
   List<Product> get _visibleProducts {
     var list = _allProducts;
 
     if (_favoritesOnly) {
-      list = list.where((p) => _favorites.contains(p.name)).toList();
+      list = list.where((p) => _favorites.contains(p.id)).toList();
     }
 
     if (_categoryIndex != 0) {
@@ -326,12 +373,34 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  void _toggleFavorite(Product product) {
+  Future<void> _toggleFavorite(Product product) async {
+    final makeFavorite = !_favorites.contains(product.id);
+
     setState(() {
-      if (!_favorites.remove(product.name)) {
-        _favorites.add(product.name);
+      if (makeFavorite) {
+        _favorites.add(product.id);
+      } else {
+        _favorites.remove(product.id);
       }
     });
+
+    try {
+      await FirestoreService.setFavorite(product.id, makeFavorite);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        if (makeFavorite) {
+          _favorites.remove(product.id);
+        } else {
+          _favorites.add(product.id);
+        }
+      });
+      showAppSnack(
+        context,
+        'Could not update your favorites. Please try again.',
+        icon: Icons.error_outline,
+      );
+    }
   }
 
   void _addToCart(Product product) {
@@ -1620,8 +1689,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Widget _buildProductCard(Product product) {
-    final rating = _ratingFor(product.name);
-    final isFav = _favorites.contains(product.name);
+    final rating = _ratingFor(product);
+    final isFav = _favorites.contains(product.id);
 
     return InkWell(
       onTap: () => openDetails(product),

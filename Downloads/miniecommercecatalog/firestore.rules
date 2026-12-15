@@ -1,0 +1,85 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- helpers ----------
+    function signedIn()  { return request.auth != null; }
+    function isOwner(uid){ return signedIn() && request.auth.uid == uid; }
+    function verified()  { return signedIn() && request.auth.token.email_verified == true; }
+    function isAdmin()   { return signedIn() && request.auth.token.admin == true; }
+    function onlyKeys(keys) { return request.resource.data.keys().hasOnly(keys); }
+    function unchanged(f)   { return request.resource.data[f] == resource.data[f]; }
+
+    // ---------- users/{uid} ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && onlyKeys(['uid','name','email','emailVerified','phone','address',
+                     'notifications','createdAt','updatedAt']);
+      allow update: if isOwner(uid)
+        && unchanged('uid') && unchanged('createdAt')
+        && onlyKeys(['uid','name','email','emailVerified','phone','address',
+                     'notifications','createdAt','updatedAt']);
+      allow delete: if false;
+    }
+
+    // ---------- categories/{categoryId} (public read, admin write) ----------
+    match /categories/{categoryId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- products/{productId} (public read, admin write) ----------
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ---------- carts/{uid} : one document per user ----------
+    match /carts/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.userId == uid
+        && onlyKeys(['userId','items','appliedCode','updatedAt']);
+      allow delete: if isOwner(uid);
+    }
+
+    // ---------- favorites/{uid_productId} ----------
+    match /favorites/{favId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && favId == request.auth.uid + '_' + request.resource.data.productId
+        && onlyKeys(['userId','productId','createdAt']);
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // ---------- orders/{orderNumber} ----------
+    match /orders/{orderId} {
+      allow read: if signedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if verified()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'Placed'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && onlyKeys(['orderNumber','userId','customerEmail','items','subtotal',
+                     'discount','shipping','total','discountCode','shippingAddress',
+                     'status','createdAt','updatedAt']);
+
+      // Customer may only cancel their own order that is still 'Placed'.
+      allow update: if isAdmin()
+        || (signedIn() && resource.data.userId == request.auth.uid
+            && resource.data.status == 'Placed'
+            && request.resource.data.status == 'Cancelled'
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status','updatedAt']));
+
+      allow delete: if false;
+    }
+  }
+}
