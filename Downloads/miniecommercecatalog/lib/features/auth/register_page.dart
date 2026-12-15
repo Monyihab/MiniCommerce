@@ -1,11 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/app_colors.dart';
-import '../../core/state/app_state.dart';
 import '../../core/widgets/app_snackbar.dart';
+import '../../core/services/firestore_service.dart';
+import 'email_verification_page.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -39,6 +39,7 @@ class _RegisterPageState extends State<RegisterPage> {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your name';
     }
+
     return null;
   }
 
@@ -49,8 +50,7 @@ class _RegisterPageState extends State<RegisterPage> {
       return 'Please enter your email';
     }
 
-    final emailRegex =
-        RegExp(r"^[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$");
+    final emailRegex = RegExp(r"^[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$");
 
     if (!emailRegex.hasMatch(email)) {
       return 'Please enter a valid email address';
@@ -95,9 +95,9 @@ class _RegisterPageState extends State<RegisterPage> {
     try {
       final credential = await FirebaseAuth.instance
           .createUserWithEmailAndPassword(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+            email: _emailController.text.trim(),
+            password: _passwordController.text,
+          );
 
       final user = credential.user;
 
@@ -108,23 +108,24 @@ class _RegisterPageState extends State<RegisterPage> {
         );
       }
 
-      await user.updateDisplayName(_nameController.text.trim());
+      final customerName = _nameController.text.trim();
 
+      // Save the customer's name in Firebase Authentication.
+      await user.updateDisplayName(customerName);
+
+      // Save the customer's profile in Firestore.
+      await FirestoreService.saveUserProfile(user: user, name: customerName);
+
+      // Send the verification email.
       await user.sendEmailVerification();
-
-      await FirebaseAuth.instance.signOut();
-      UserSession.signOut();
 
       if (!mounted) return;
 
-      showAppSnack(
+      // Keep the customer signed in and open the verification page.
+      Navigator.pushReplacement(
         context,
-        'Verification email sent to ${_emailController.text.trim()}. Check your inbox and verify your email before logging in.',
-        icon: Icons.mark_email_read_rounded,
-        duration: const Duration(seconds: 6),
+        MaterialPageRoute(builder: (_) => const EmailVerificationPage()),
       );
-
-      Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -207,7 +208,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 20),
+
               const Text(
                 'Create Account',
                 textAlign: TextAlign.center,
@@ -217,16 +220,17 @@ class _RegisterPageState extends State<RegisterPage> {
                   fontWeight: FontWeight.bold,
                 ),
               ),
+
               const SizedBox(height: 10),
+
               const Text(
                 'Join MiniMart and discover something special.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 14,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 14),
               ),
+
               const SizedBox(height: 28),
+
               TextFormField(
                 controller: _nameController,
                 textCapitalization: TextCapitalization.words,
@@ -238,7 +242,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefix: const Icon(Icons.person_outline),
                 ),
               ),
+
               const SizedBox(height: 18),
+
               TextFormField(
                 controller: _emailController,
                 keyboardType: TextInputType.emailAddress,
@@ -250,7 +256,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   prefix: const Icon(Icons.email_outlined),
                 ),
               ),
+
               const SizedBox(height: 18),
+
               TextFormField(
                 controller: _passwordController,
                 obscureText: _obscurePassword,
@@ -274,7 +282,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   ),
                 ),
               ),
+
               const SizedBox(height: 18),
+
               TextFormField(
                 controller: _confirmPasswordController,
                 obscureText: _obscureConfirmPassword,
@@ -293,14 +303,15 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     onPressed: () {
                       setState(() {
-                        _obscureConfirmPassword =
-                            !_obscureConfirmPassword;
+                        _obscureConfirmPassword = !_obscureConfirmPassword;
                       });
                     },
                   ),
                 ),
               ),
+
               const SizedBox(height: 28),
+
               SizedBox(
                 height: 54,
                 child: ElevatedButton(
@@ -308,8 +319,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: kPrimaryGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        kPrimaryGreen.withValues(alpha: 0.6),
+                    disabledBackgroundColor: kPrimaryGreen.withValues(
+                      alpha: 0.6,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
@@ -333,11 +345,11 @@ class _RegisterPageState extends State<RegisterPage> {
                         ),
                 ),
               ),
+
               const SizedBox(height: 18),
+
               TextButton(
-                onPressed: _isLoading
-                    ? null
-                    : () => Navigator.pop(context),
+                onPressed: _isLoading ? null : () => Navigator.pop(context),
                 child: const Text(
                   'Already have an account? Login',
                   style: TextStyle(
@@ -362,23 +374,17 @@ class _RegisterPageState extends State<RegisterPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/LeafyBackground.png',
-            fit: BoxFit.cover,
-          ),
-          Container(
-            color: Colors.white.withValues(alpha: 0.04),
-          ),
+          Image.asset('assets/LeafyBackground.png', fit: BoxFit.cover),
+
+          Container(color: Colors.white.withValues(alpha: 0.04)),
+
           GlassScrollView(
             centered: true,
             maxWidth: 900,
             padding: const EdgeInsets.all(20),
             child: Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 28,
-                vertical: 32,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.88),
                 borderRadius: BorderRadius.circular(28),

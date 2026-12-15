@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+
 import '../../core/models/product.dart';
 import '../../core/data/product_data.dart';
 import '../../core/state/app_state.dart';
@@ -19,16 +21,11 @@ const Color _softGreen = Color(0xFFE2F0E2);
 const Color _mutedGreen = Color(0xFF718078);
 const double _maximumPrice = 2500;
 
-BoxDecoration _glass({
-  double radius = 24,
-  double alpha = 0.94,
-}) {
+BoxDecoration _glass({double radius = 24, double alpha = 0.94}) {
   return BoxDecoration(
     borderRadius: BorderRadius.circular(radius),
     color: Colors.white.withValues(alpha: alpha),
-    border: Border.all(
-      color: const Color(0xFF267A45).withValues(alpha: 0.12),
-    ),
+    border: Border.all(color: const Color(0xFF267A45).withValues(alpha: 0.12)),
     boxShadow: [
       BoxShadow(
         color: Colors.black.withValues(alpha: 0.06),
@@ -1320,7 +1317,7 @@ class _HomePageState extends State<HomePage> {
   Widget _buildPromoSlide(_Promo promo) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 2),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         gradient: const LinearGradient(
@@ -1348,7 +1345,7 @@ class _HomePageState extends State<HomePage> {
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 6,
+                    vertical: 5,
                   ),
                   decoration: BoxDecoration(
                     color: const Color(0xFF4A9A65),
@@ -1917,35 +1914,32 @@ class _HomePageState extends State<HomePage> {
         body: Stack(
           fit: StackFit.expand,
           children: [
-      
-Stack(
-  fit: StackFit.expand,
-  children: [
-    Image.asset(
-      'assets/LeafyBackground.png',
-      fit: BoxFit.cover,
-      errorBuilder: (context, error, stackTrace) {
-        return const DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFF7FAF5),
-                Color(0xFFEDF5EC),
-                Color(0xFFF4F8F2),
+            Stack(
+              fit: StackFit.expand,
+              children: [
+                Image.asset(
+                  'assets/LeafyBackground.png',
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFFF7FAF5),
+                            Color(0xFFEDF5EC),
+                            Color(0xFFF4F8F2),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+
+                Container(color: Colors.white.withValues(alpha: 0.18)),
               ],
             ),
-          ),
-        );
-      },
-    ),
-
-    Container(
-      color: Colors.white.withValues(alpha: 0.18),
-    ),
-  ],
-),
 
             SafeArea(
               bottom: false,

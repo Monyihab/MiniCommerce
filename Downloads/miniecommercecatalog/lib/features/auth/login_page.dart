@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -39,8 +38,7 @@ class _LoginPageState extends State<LoginPage> {
       return 'Please enter your email';
     }
 
-    final emailRegex =
-        RegExp(r"^[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$");
+    final emailRegex = RegExp(r"^[\w.!#$%&'*+/=?^`{|}~-]+@[\w-]+(\.[\w-]+)+$");
 
     if (!emailRegex.hasMatch(email)) {
       return 'Please enter a valid email address';
@@ -93,8 +91,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final credential =
-          await FirebaseAuth.instance.signInWithEmailAndPassword(
+      final credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
@@ -125,11 +122,9 @@ class _LoginPageState extends State<LoginPage> {
         try {
           await refreshedUser.sendEmailVerification();
 
-          message =
-              'Your email is not verified yet. A new verification link has been sent. Please check your inbox and spam folder.';
+          message = 'Your email is not verified yet. A new verification link has been sent. Please check your inbox and spam folder.';
         } catch (e) {
-          message =
-              'Your email is not verified. Please try again later to receive a verification link.';
+          message = 'Your email is not verified. Please try again later to receive a verification link.';
         } finally {
           await FirebaseAuth.instance.signOut();
           UserSession.signOut();
@@ -149,9 +144,7 @@ class _LoginPageState extends State<LoginPage> {
 
       if (!mounted) return;
 
-      _openHome(
-        refreshedUser.email ?? _emailController.text.trim(),
-      );
+      _openHome(refreshedUser.email ?? _emailController.text.trim());
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
@@ -159,8 +152,7 @@ class _LoginPageState extends State<LoginPage> {
 
       switch (e.code) {
         case 'user-not-found':
-          message =
-              'No account found with this email. Please register first.';
+          message = 'No account found with this email. Please register first.';
           break;
 
         case 'wrong-password':
@@ -181,8 +173,7 @@ class _LoginPageState extends State<LoginPage> {
           break;
 
         case 'operation-not-allowed':
-          message =
-              'Email and password login is not enabled in Firebase.';
+          message = 'Email and password login is not enabled in Firebase.';
           break;
 
         default:
@@ -222,12 +213,9 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final provider = GoogleAuthProvider()
         ..addScope('email')
-        ..setCustomParameters({
-          'prompt': 'select_account',
-        });
+        ..setCustomParameters({'prompt': 'select_account'});
 
-      final credential =
-          await FirebaseAuth.instance.signInWithPopup(provider);
+      final credential = await FirebaseAuth.instance.signInWithPopup(provider);
 
       if (!mounted) return;
 
@@ -252,13 +240,11 @@ class _LoginPageState extends State<LoginPage> {
           break;
 
         case 'popup-blocked':
-          message =
-              'Your browser blocked the Google sign-in popup. Allow popups and try again.';
+          message = 'Your browser blocked the Google sign-in popup. Allow popups and try again.';
           break;
 
         case 'account-exists-with-different-credential':
-          message =
-              'An account already exists with this email using another login method.';
+          message = 'An account already exists with this email using another login method.';
           break;
 
         case 'unauthorized-domain':
@@ -274,8 +260,7 @@ class _LoginPageState extends State<LoginPage> {
           break;
 
         default:
-          message =
-              e.message ?? 'Google sign-in failed. Please try again.';
+          message = e.message ?? 'Google sign-in failed. Please try again.';
       }
 
       showAppSnack(
@@ -304,7 +289,7 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _buildForestPanel(bool isWide) {
     return SizedBox(
-      height: isWide ? null : 230,
+      height: isWide ? null : 250,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -331,39 +316,38 @@ class _LoginPageState extends State<LoginPage> {
                 end: Alignment.bottomCenter,
                 colors: [
                   Colors.black.withValues(alpha: 0.15),
-                  const Color(0xFF082F1B)
-                      .withValues(alpha: 0.78),
+                  const Color(0xFF082F1B).withValues(alpha: 0.78),
                 ],
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.all(30),
+            padding: EdgeInsets.all(isWide ? 30 : 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
+                Icon(
                   Icons.eco_rounded,
-                  color: Color(0xFFB8E6A3),
-                  size: 42,
+                  color: const Color(0xFFB8E6A3),
+                  size: isWide ? 42 : 36,
                 ),
-                const SizedBox(height: 22),
-                const Text(
+                SizedBox(height: isWide ? 22 : 14),
+                Text(
                   'A little closer\nto happiness.',
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 34,
-                    height: 1.25,
+                    fontSize: isWide ? 34 : 30,
+                    height: 1.2,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: isWide ? 14 : 10),
                 Text(
                   'Discover something special every day.',
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 15,
+                    fontSize: isWide ? 15 : 14,
                   ),
                 ),
               ],
@@ -423,24 +407,18 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'Sign in to continue shopping.',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 15,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 15),
               ),
               const SizedBox(height: 30),
 
               SizedBox(
                 height: 52,
                 child: OutlinedButton(
-                  onPressed:
-                      _isLoading ? null : _loginWithGoogle,
+                  onPressed: _isLoading ? null : _loginWithGoogle,
                   style: OutlinedButton.styleFrom(
                     foregroundColor: kDarkEmerald,
                     backgroundColor: Colors.white,
-                    side: BorderSide(
-                      color: Colors.grey.shade300,
-                    ),
+                    side: BorderSide(color: Colors.grey.shade300),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -482,11 +460,7 @@ class _LoginPageState extends State<LoginPage> {
 
               Row(
                 children: [
-                  Expanded(
-                    child: Divider(
-                      color: Colors.grey.shade400,
-                    ),
-                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade400)),
                   const Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12),
                     child: Text(
@@ -498,11 +472,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     ),
                   ),
-                  Expanded(
-                    child: Divider(
-                      color: Colors.grey.shade400,
-                    ),
-                  ),
+                  Expanded(child: Divider(color: Colors.grey.shade400)),
                 ],
               ),
 
@@ -558,8 +528,9 @@ class _LoginPageState extends State<LoginPage> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: kPrimaryGreen,
                     foregroundColor: Colors.white,
-                    disabledBackgroundColor:
-                        kPrimaryGreen.withValues(alpha: 0.6),
+                    disabledBackgroundColor: kPrimaryGreen.withValues(
+                      alpha: 0.6,
+                    ),
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
@@ -594,8 +565,7 @@ class _LoginPageState extends State<LoginPage> {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
-                            builder: (context) =>
-                                const RegisterPage(),
+                            builder: (context) => const RegisterPage(),
                           ),
                         );
                       },
@@ -614,10 +584,7 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 'Enjoy a fresh shopping experience!',
                 textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: kTextSecondary,
-                  fontSize: 13,
-                ),
+                style: TextStyle(color: kTextSecondary, fontSize: 13),
               ),
             ],
           ),
@@ -627,13 +594,8 @@ class _LoginPageState extends State<LoginPage> {
 
     return Container(
       color: Colors.white.withValues(alpha: 0.82),
-      padding: const EdgeInsets.symmetric(
-        horizontal: 30,
-        vertical: 38,
-      ),
-      child: isWide
-          ? SingleChildScrollView(child: formContent)
-          : formContent,
+      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 38),
+      child: isWide ? SingleChildScrollView(child: formContent) : formContent,
     );
   }
 
@@ -646,13 +608,8 @@ class _LoginPageState extends State<LoginPage> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/LeafyBackground.png',
-            fit: BoxFit.cover,
-          ),
-          Container(
-            color: Colors.white.withValues(alpha: 0.04),
-          ),
+          Image.asset('assets/LeafyBackground.png', fit: BoxFit.cover),
+          Container(color: Colors.white.withValues(alpha: 0.04)),
           GlassScrollView(
             centered: true,
             maxWidth: 1240,
@@ -662,27 +619,19 @@ class _LoginPageState extends State<LoginPage> {
                 final isWide = constraints.maxWidth >= 800;
 
                 if (isWide) {
-                  final panelHeight =
-                      (MediaQuery.sizeOf(context).height - 150)
-                          .clamp(400.0, 850.0)
-                          .toDouble();
+                  final panelHeight = (MediaQuery.sizeOf(context).height - 150)
+                      .clamp(400.0, 850.0)
+                      .toDouble();
 
                   return SizedBox(
                     height: panelHeight,
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(28),
                       child: Row(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.stretch,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Expanded(
-                            flex: 5,
-                            child: _buildForestPanel(true),
-                          ),
-                          Expanded(
-                            flex: 5,
-                            child: _buildLoginForm(true),
-                          ),
+                          Expanded(flex: 5, child: _buildForestPanel(true)),
+                          Expanded(flex: 5, child: _buildLoginForm(true)),
                         ],
                       ),
                     ),
@@ -694,8 +643,7 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     _buildForestPanel(false),
                     ClipRRect(
-                      borderRadius:
-                          const BorderRadius.vertical(
+                      borderRadius: const BorderRadius.vertical(
                         bottom: Radius.circular(28),
                       ),
                       child: _buildLoginForm(false),

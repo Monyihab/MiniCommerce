@@ -1,1 +1,39 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"minimart-99708","appId":"1:707116078581:android:bd4368661e999320e17cbc","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"minimart-99708","configurations":{"android":"1:707116078581:android:bd4368661e999320e17cbc","ios":"1:707116078581:ios:3d5ec5240c25e26be17cbc","macos":"1:707116078581:ios:3d5ec5240c25e26be17cbc","web":"1:707116078581:web:83d148aa455a5de4e17cbc","windows":"1:707116078581:web:be7de82f85959f0fe17cbc"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "minimart-99708",
+          "appId": "1:707116078581:android:bd4368661e999320e17cbc",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "minimart-99708",
+          "configurations": {
+            "android": "1:707116078581:android:bd4368661e999320e17cbc",
+            "ios": "1:707116078581:ios:3d5ec5240c25e26be17cbc",
+            "macos": "1:707116078581:ios:3d5ec5240c25e26be17cbc",
+            "web": "1:707116078581:web:83d148aa455a5de4e17cbc",
+            "windows": "1:707116078581:web:be7de82f85959f0fe17cbc"
+          }
+        }
+      }
+    }
+  },
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "disallowLegacyRuntimeConfig": true,
+      "ignore": [
+        "node_modules",
+        ".git",
+        "firebase-debug.log",
+        "firebase-debug.*.log",
+        "*.local"
+      ]
+    }
+  ]
+}

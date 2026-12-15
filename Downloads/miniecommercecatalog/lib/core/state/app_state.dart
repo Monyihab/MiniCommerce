@@ -15,11 +15,13 @@ class UserSession {
   static String address = '';
   static bool notifications = true;
 
-  static void signIn(String emailInput) {
-    email = emailInput.trim();
-    name = _nameFromEmail(email);
-  }
-
+static void signIn(String emailInput, {String? name}) {
+  email = emailInput.trim();
+  UserSession.name =
+      name?.trim().isNotEmpty == true
+          ? name!.trim()
+          : _nameFromEmail(email);
+}
   static void signOut() {
     name = 'Guest';
     email = '';
